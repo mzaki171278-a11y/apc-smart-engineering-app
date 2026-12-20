@@ -1,0 +1,225 @@
+[
+ {
+  "category": "Insulation and HV testing",
+  "name": "AC/DC HV tester, up to 70 kV",
+  "type": "HV Test Set",
+  "model": "HVTS 70/50"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "VLF HV tester",
+  "type": "HV Test Set",
+  "manufacturer": "Haomai",
+  "model": "VLF-80"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "10 kV insulation tester",
+  "type": "Insulation Tester",
+  "manufacturer": "Metrel",
+  "model": "MI 3252",
+  "origin": "Slovenia",
+  "unit": "1 of 2"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "10 kV insulation tester",
+  "type": "Insulation Tester",
+  "manufacturer": "Metrel",
+  "model": "MI 3252",
+  "origin": "Slovenia",
+  "unit": "2 of 2"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "5 kV insulation tester",
+  "type": "Insulation Tester",
+  "manufacturer": "Kyoritsu",
+  "model": "3125A",
+  "unit": "1 of 2"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "5 kV insulation tester",
+  "type": "Insulation Tester",
+  "manufacturer": "Kyoritsu",
+  "model": "3125A",
+  "unit": "2 of 2"
+ },
+ {
+  "category": "Insulation and HV testing",
+  "name": "5 kV insulation tester",
+  "type": "Insulation Tester",
+  "manufacturer": "Sonel",
+  "model": "MIC-5001"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Winding resistance meter, 50 A",
+  "type": "Winding Resistance Meter",
+  "manufacturer": "Raytech",
+  "model": "WR50",
+  "origin": "USA"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Winding resistance meter, 10 A",
+  "type": "Winding Resistance Meter",
+  "model": "JYR",
+  "origin": "China"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Turns ratio meter",
+  "type": "Turns Ratio Meter",
+  "manufacturer": "Raytech",
+  "model": "TR-Mark III",
+  "origin": "USA"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Dry temperature calibrator for transformers",
+  "type": "Temperature Calibrator",
+  "manufacturer": "Nagman"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "CT analyser",
+  "type": "CT Analyzer",
+  "manufacturer": "NDP",
+  "model": "CTT-X2",
+  "origin": "Canada"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Oil dielectric tester",
+  "type": "Oil Dielectric Tester",
+  "manufacturer": "KEP",
+  "model": "OLT-80",
+  "origin": "Ukraine"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Oil treatment machine, 12,000 L/h",
+  "type": "Oil Treatment Machine",
+  "model": "ZJA12BY",
+  "origin": "China"
+ },
+ {
+  "category": "Transformer testing",
+  "name": "Tan delta test kit",
+  "type": "Tan Delta Tester",
+  "manufacturer": "Haomai",
+  "model": "TDC3000",
+  "origin": "China"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "6-phase secondary injection set",
+  "type": "Secondary Injection Set",
+  "manufacturer": "ISA",
+  "model": "DRTS 6",
+  "unit": "1 of 2"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "6-phase secondary injection set",
+  "type": "Secondary Injection Set",
+  "manufacturer": "ISA",
+  "model": "DRTS 6",
+  "unit": "2 of 2"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "3-phase secondary injection set",
+  "type": "Secondary Injection Set",
+  "manufacturer": "Programma",
+  "model": "FREJA 300",
+  "origin": "Sweden"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "Current amplifier for FREJA 300",
+  "type": "Current Amplifier",
+  "manufacturer": "Programma",
+  "model": "FREJA CA30"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "1-phase secondary injection set",
+  "type": "Secondary Injection Set",
+  "manufacturer": "Programma",
+  "model": "SVERKER 750",
+  "origin": "Sweden"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "Primary injection set, 2,000 A",
+  "type": "Primary Injection Set",
+  "model": "SLQ2000"
+ },
+ {
+  "category": "Protection and relay testing",
+  "name": "Timer",
+  "type": "Timer",
+  "manufacturer": "SMC",
+  "model": "PTE-30-CH"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "Circuit breaker analyser",
+  "type": "Circuit Breaker Analyzer",
+  "manufacturer": "Programma",
+  "model": "EGIL",
+  "origin": "Sweden"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "Micro-ohmmeter, 600 A",
+  "type": "Micro-Ohm Meter",
+  "manufacturer": "SMC",
+  "model": "Prime 600"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "Micro-ohmmeter, 100 A",
+  "type": "Micro-Ohm Meter",
+  "manufacturer": "Metrel",
+  "model": "MI 3262",
+  "origin": "Slovenia"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "SF6 gas leakage detector",
+  "type": "SF6 Leak Detector",
+  "manufacturer": "TIF",
+  "model": "XP-1A"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "Vacuum machine",
+  "type": "Vacuum Machine",
+  "manufacturer": "Haomai"
+ },
+ {
+  "category": "Switchgear testing",
+  "name": "CT/PT analyser",
+  "type": "CT/PT Analyzer",
+  "manufacturer": "Haomai",
+  "model": "CTPT"
+ },
+ {
+  "category": "Earthing testing",
+  "name": "Earthing tester",
+  "type": "Earthing Tester",
+  "manufacturer": "Sonel",
+  "model": "MRU-30"
+ },
+ {
+  "category": "Earthing testing",
+  "name": "Clamp earthing tester",
+  "type": "Earthing Tester",
+  "manufacturer": "Kyoritsu",
+  "model": "4200"
+ }
+]

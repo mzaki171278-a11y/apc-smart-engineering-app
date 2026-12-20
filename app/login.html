@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in – APC Smart Engineering</title>
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="APC">
+<meta name="theme-color" content="#0d3d9e">
+<meta name="claude:search" content="Sign-in page of APC Smart Engineering: a white glass card with the APC logo over the substation and GIS photo, user name and password fields, and a step to choose a new password at the first sign-in.">
+<link rel="icon" href="images/app-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0c2461;--ink:#1b2a4a;--ink2:#5a6b8c;--blue:#1a5fd6;--blue2:#0d3d9e;--red:#d8232a;--line:#dce7f7;--font:"Inter","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.5 var(--font);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:24px;
+  background:linear-gradient(100deg,rgba(13,46,140,.97) 0%,rgba(18,72,190,.88) 38%,rgba(20,80,200,.35) 100%),url(images/hero.jpg) right center/cover no-repeat,#0d3d9e}
+.wrap{width:100%;max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:48px;align-items:center}
+.intro{color:#fff}
+.intro h1{margin:0;font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.01em;text-shadow:0 2px 20px rgba(0,0,0,.25)}
+.intro p{margin:12px 0 0;font-size:20px;font-style:italic;opacity:.95}
+.intro i{display:block;width:120px;height:4px;margin-top:22px;border-radius:4px;background:linear-gradient(90deg,var(--red),rgba(216,35,42,0))}
+.card{background:rgba(255,255,255,.93);border:1px solid #fff;border-radius:22px;padding:30px 30px 26px;box-shadow:0 30px 60px -20px rgba(5,25,80,.6);backdrop-filter:blur(14px)}
+.logo{display:block;width:200px;margin:0 auto 14px}
+.card h2{margin:0;text-align:center;font-size:20px;color:var(--navy)}
+.card .sub{margin:4px 0 18px;text-align:center;color:var(--ink2);font-size:14px}
+.fld{display:grid;gap:6px;margin-top:14px}
+.fld label{font-size:13px;font-weight:600;color:var(--navy)}
+.fld input{height:48px;border-radius:12px;border:1px solid var(--line);background:#f7faff;padding:0 14px;font:16px var(--font);color:var(--ink)}
+.fld input:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
+.pw{position:relative}.pw input{width:100%;padding-right:52px}
+.pw button{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;border-radius:10px;background:none;display:grid;place-items:center;cursor:pointer}
+.pw button svg{width:20px;height:20px;stroke:var(--ink2);fill:none;stroke-width:2}
+.pw button:hover{background:#eaf2ff}
+.go{margin-top:20px;width:100%;height:50px;border:0;border-radius:12px;color:#fff;font:600 16px var(--font);cursor:pointer;
+  background:linear-gradient(180deg,#2f7df0,#0d3d9e);box-shadow:0 12px 22px -10px rgba(13,61,158,.9),inset 0 1px 0 rgba(255,255,255,.35)}
+.go:disabled{opacity:.6;cursor:default}
+.err{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:#fdeceb;color:#a3151b;font-weight:600;font-size:14px}
+.err:empty{display:none}
+.note{margin:16px 0 0;text-align:center;font-size:13px;color:var(--ink2)}
+.hello{display:flex;align-items:center;gap:10px;justify-content:center;margin:0 0 4px;color:var(--navy);font-weight:600}
+[hidden]{display:none!important}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);max-width:440px;gap:24px}.intro{text-align:center}.intro h1{font-size:30px}.intro p{font-size:16px}.intro i{margin:16px auto 0}}
+@media (max-width:420px){body{padding:16px}.card{padding:24px 20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="intro">
+    <h1>Advanced Power Company (APC)</h1>
+    <p>Engineering Excellence … Powering Tomorrow</p>
+    <i></i>
+  </section>
+
+  <section class="card" aria-labelledby="t">
+    <img class="logo" src="images/logo.png" alt="APC – Advanced Power Company">
+
+    <form id="signin" novalidate>
+      <h2 id="t">Sign in</h2>
+      <p class="sub">APC Smart Engineering</p>
+      <div class="fld"><label for="user">User name</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+      <div class="fld"><label for="pass">Password</label><div class="pw"><input id="pass" type="password" autocomplete="current-password" required><button type="button" data-eye="pass" aria-label="Show password"></button></div></div>
+      <p class="err" id="err1" role="alert"></p>
+      <button class="go" id="go1">Sign in</button>
+      <p class="note">Forgot your password? Ask the administrator to reset it.</p>
+    </form>
+
+    <form id="change" novalidate hidden>
+      <h2>Choose your password</h2>
+      <p class="sub" id="hello">Welcome. Please choose your own password to continue.</p>
+      <div class="fld"><label for="n1">New password</label><div class="pw"><input id="n1" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-eye="n1" aria-label="Show password"></button></div></div>
+      <div class="fld"><label for="n2">Repeat the new password</label><div class="pw"><input id="n2" type="password" autocomplete="new-password" minlength="8" required><button type="button" data-eye="n2" aria-label="Show password"></button></div></div>
+      <p class="note" style="text-align:left;margin-top:8px">At least 8 characters.</p>
+      <p class="err" id="err2" role="alert"></p>
+      <button class="go" id="go2">Save and continue</button>
+    </form>
+  </section>
+</main>
+<script>
+{
+/* ===================================================================
+   Sign in.
+     POST /api/login  { username, password } -> { mustChange, name }
+          (sets the session cookie)
+     POST /api/first-password { next, confirm }  first sign-in only
+     GET  /api/me  -> tells whether the person is already signed in
+   ?next=page.html returns there after signing in.
+   =================================================================== */
+const $ = id => document.getElementById(id);
+const EYE = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const P = new URLSearchParams(location.search);
+const next = (() => { const n = P.get('next') || ''; return /^[a-z0-9-]+\.html([?#].*)?$/i.test(n) ? n : 'index.html'; })();
+const post = (url, body) => fetch(url, { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body: JSON.stringify(body) })
+  .then(r => r.json().catch(() => ({})).then(d => r.ok ? d : Promise.reject(d.error || 'Something went wrong. Please try again.')));
+document.querySelectorAll('[data-eye]').forEach(b => { b.innerHTML = EYE; b.addEventListener('click', () => {
+  const i = $(b.dataset.eye), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); }); });
+
+function showChange(name){ $('signin').hidden = true; $('change').hidden = false; if (name) $('hello').textContent = `Welcome ${name}. Please choose your own password to continue.`; $('n1').focus(); }
+
+$('signin').addEventListener('submit', e => {
+  e.preventDefault(); $('err1').textContent = '';
+  const username = $('user').value.trim(), password = $('pass').value;
+  if (!username || !password){ $('err1').textContent = 'Please enter your user name and password.'; return; }
+  $('go1').disabled = true; $('go1').textContent = 'Signing in…';
+  post('/api/login', { username, password })
+    .then(d => d.mustChange ? showChange(d.name) : location.replace(next))
+    .catch(m => { $('err1').textContent = m; $('pass').select(); })
+    .finally(() => { $('go1').disabled = false; $('go1').textContent = 'Sign in'; });
+});
+$('change').addEventListener('submit', e => {
+  e.preventDefault(); $('err2').textContent = '';
+  const a = $('n1').value, b = $('n2').value;
+  if (a.length < 8){ $('err2').textContent = 'The password must have at least 8 characters.'; return; }
+  if (a !== b){ $('err2').textContent = 'The two passwords are not the same.'; return; }
+  $('go2').disabled = true;
+  post('/api/first-password', { next: a, confirm: b }).then(() => location.replace(next))
+    .catch(m => { $('err2').textContent = m; $('go2').disabled = false; });
+});
+
+/* already signed in? */
+fetch('/api/me', { credentials:'same-origin', headers:{ Accept:'application/json' } }).then(r => r.ok ? r.json() : null).then(me => {
+  if (!me) return; if (me.mustChange) showChange(me.name); else location.replace(next);
+}).catch(() => {});
+if (P.has('change')) $('user').focus(); else $('user').focus();
+}
+</script>
+</body>
+</html>

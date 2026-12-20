@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APC Smart Engineering project</title>
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="APC">
+<meta name="theme-color" content="#0d3d9e">
+<script src="app.js"></script>
+<meta name="claude:search" content="Project details page of APC Smart Engineering, an engineering workspace for substation projects. One project shown as a workspace with tabs: Overview with substation details and progress, Files in folders with drag and drop upload, Team, Equipment with calibration status, Tasks and History. Blue header with the project photo, glass cards, blue sidebar menu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Tokens (same colours as the approved reference) ===== */
+:root{
+  color-scheme:light;
+  --page:#e9f1fc;
+  --navy:#0c2461;        /* headings */
+  --ink:#1b2a4a;
+  --ink2:#5a6b8c;
+  --blue:#1a5fd6;        /* main blue */
+  --blue2:#0d3d9e;       /* deep blue */
+  --sky:#3b8cff;
+  --red:#d8232a;
+  --line:#dce7f7;
+  --card:rgba(255,255,255,.88);
+  --r:16px;
+  --font:"Inter","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{
+  font:15px/1.45 var(--font);color:var(--ink);overflow-x:clip;
+  background:
+    radial-gradient(1200px 260px at 60% 104%,rgba(26,95,214,.55),transparent 70%),
+    linear-gradient(180deg,#f4f8fe 0%,var(--page) 100%);
+  background-attachment:fixed;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{display:block}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid #7fb3ff;outline-offset:2px;border-radius:10px}
+h1,h2,h3{margin:0}
+
+/* ===== Shell ===== */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0f4fc2 0%,#0b3d9c 55%,#082c78 100%);
+  color:#fff;box-shadow:6px 0 30px -10px rgba(8,44,120,.5);overflow:hidden;
+}
+.logo{background:#fff;padding:14px 12px 12px;border-bottom-right-radius:22px}
+.logo img{width:100%;max-width:180px;margin:auto}
+.nav{display:flex;flex-direction:column;gap:6px;padding:22px 10px}
+.nav a{white-space:nowrap;display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:12px;font-weight:500;color:#e8f0ff;transition:background .2s}
+.nav a svg{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav a .nic{width:36px;height:36px;flex:none;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(180deg,#3b8cff,#0d3d9e);box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 4px 10px -4px rgba(0,10,50,.6)}
+.nav a img.nic{object-fit:cover;background:#fff}
+.nav a .nic svg{width:19px;height:19px}
+.nav a{padding:0 10px}
+.nav a:hover{background:rgba(255,255,255,.10)}
+.nav a[aria-current]{
+  background:linear-gradient(180deg,#4a9bff,#1f6fe8);color:#fff;font-weight:600;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55),0 8px 22px -6px rgba(0,30,90,.6),inset 0 1px 0 rgba(255,255,255,.5);
+}
+
+.side-pic{margin-top:auto;position:relative;flex:1 1 auto;min-height:200px;display:flex;align-items:flex-end}
+.side-pic img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%);mask-image:linear-gradient(180deg,transparent 0,#000 12%)}
+.side-pic::before{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;z-index:1;background:linear-gradient(180deg,rgba(8,44,120,0),rgba(8,44,120,.75))}
+.side-pic::after{display:none}
+.side-pic p{position:absolute;z-index:2;left:0;right:0;bottom:16px;margin:0;text-align:center;font-style:italic;font-size:13px;line-height:1.35}
+
+.main{position:relative;padding:0 22px 40px}
+/* blue header with GIS photo */
+.head{
+  position:relative;margin:0 -22px;padding:14px 22px 0;min-height:340px;overflow:hidden;
+  background:linear-gradient(100deg,#0a3a9a 0%,#1557cf 40%,#2b7cf0 70%,#7fb6ff 100%);
+}
+.head img.photo{z-index:0;position:absolute;right:0;top:0;width:74%;height:100%;object-fit:cover;object-position:center 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%);mask-image:linear-gradient(90deg,transparent 0,#000 14%)}
+.head::before{content:"";z-index:1;position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,67,176,.9) 22%,rgba(21,87,207,.5) 38%,rgba(30,100,220,.12) 52%,transparent 60%)}
+.head::after{content:"";z-index:1;position:absolute;left:-5%;right:-5%;bottom:-120px;height:200px;border-radius:50%;background:var(--page);box-shadow:0 -6px 0 4px rgba(255,255,255,.55),0 -14px 30px rgba(59,140,255,.5)}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px}
+.search{display:block;flex:1;max-width:340px;position:relative}
+.search svg{position:absolute;z-index:1;left:14px;top:50%;translate:0 -50%;width:20px;height:20px;stroke:var(--blue2);fill:none;stroke-width:2.4}
+.search input{width:100%;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.8);background:rgba(240,246,255,.92);padding-left:44px;font:16px var(--font);color:var(--ink);outline:none;box-shadow:0 6px 18px -8px rgba(0,30,90,.5)}
+.search input::placeholder{color:#30476f}
+.top-r{margin-left:auto;display:flex;gap:12px;align-items:center}
+.bell{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;position:relative;box-shadow:0 6px 18px -8px rgba(0,30,90,.5)}
+.bell svg{width:24px;height:24px;stroke:var(--blue2);fill:none;stroke-width:2}
+.bell em{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:600 11px/18px var(--font);font-style:normal}
+.user{display:flex;align-items:center;gap:14px;height:52px;padding:0 14px 0 18px;border:0;border-radius:12px;background:rgba(255,255,255,.92);text-align:left;box-shadow:0 6px 18px -8px rgba(0,30,90,.5)}
+.user b{display:block;color:var(--navy);font-size:14px}
+.user small{color:var(--navy);font-size:12px}
+.user svg{width:16px;height:16px;stroke:var(--navy);fill:none;stroke-width:2.2}
+.hero{position:relative;z-index:2;padding:40px 6px 0;color:#fff}
+.hero h1{font-size:clamp(26px,2.6vw,36px);font-weight:700;line-height:1.15;text-shadow:0 2px 10px rgba(0,20,70,.35)}
+.hero p{margin:8px 0 0;font-size:clamp(16px,1.6vw,21px);font-style:italic;color:#eef4ff}
+.hero i{display:block;width:120px;height:4px;border-radius:3px;margin-top:14px;background:linear-gradient(90deg,var(--red),rgba(216,35,42,0))}
+
+/* ===== Cards ===== */
+.stats{position:relative;z-index:3;margin-top:-92px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{
+  position:relative;display:flex;align-items:center;gap:14px;padding:16px 16px 20px;border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg,#fff,#eef5ff);border:1px solid #fff;
+  box-shadow:0 12px 28px -12px rgba(12,60,160,.45),inset 0 0 0 1px rgba(26,95,214,.12);transition:translate .2s;
+}
+.stat:hover{translate:0 -3px}
+.stat::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-26px;height:40px;border-radius:50%;background:var(--c);opacity:.85;filter:blur(1px);box-shadow:0 -6px 16px var(--c)}
+.stat .ico{width:58px;height:58px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 62%,color-mix(in srgb,var(--c) 70%,#000));
+  box-shadow:0 8px 16px -6px var(--c),inset 0 2px 0 rgba(255,255,255,.4)}
+.stat .ico svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-size:30px;line-height:1;color:var(--navy)}
+.stat span{color:var(--navy);font-size:14px}
+.stat .go{margin-left:auto;width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#d9e9ff,#a9cbff);box-shadow:inset 0 1px 0 #fff}
+.stat .go svg{width:14px;height:14px;stroke:var(--blue2);fill:none;stroke-width:2.6}
+
+.grid{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{background:var(--card);border:1px solid #fff;border-radius:var(--r);box-shadow:0 12px 30px -16px rgba(12,60,160,.4),inset 0 0 0 1px rgba(26,95,214,.10);backdrop-filter:blur(10px)}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 18px 8px;border-bottom:1px solid var(--line)}
+.ch>svg{width:22px;height:22px;flex:none;fill:var(--blue2)}
+.ch h2{font-size:17px;font-weight:700;color:var(--navy)}
+.ch a{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--blue2);font-weight:600;font-size:14px;min-height:40px;white-space:nowrap}
+.ch a svg{width:20px;height:20px;stroke:var(--blue2);fill:none;stroke-width:2.2}
+
+.files{list-style:none;margin:0;padding:4px 18px 10px}
+.files li{display:flex;align-items:center;gap:12px;padding:8px 0}
+.files li+li{border-top:1px solid var(--line)}
+.ft{width:28px;height:32px;flex:none;border-radius:4px;position:relative;display:grid;place-items:end center;padding-bottom:3px;font:800 8px var(--font);color:#fff}
+.ft::before{content:"";position:absolute;right:0;top:0;border:5px solid;border-color:#fff #fff rgba(0,0,0,.2) rgba(0,0,0,.2)}
+.ft.pdf{background:#e2262e}.ft.doc{background:#2a6fe0}
+.fname{flex:1}
+.fname b{display:block;font-weight:600;font-size:14px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fname small{display:block;color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdate{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--navy);white-space:nowrap}
+.fdate svg{width:18px;height:18px;stroke:var(--blue2);fill:none;stroke-width:2}
+.dl{width:40px;height:40px;border:0;border-radius:10px;background:none;display:grid;place-items:center}
+.dl:hover{background:#e6effd}
+.dl svg{width:20px;height:20px;stroke:var(--blue2);fill:none;stroke-width:2.2;stroke-linecap:round}
+
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 12px 14px}
+.ov img{width:100%;height:100%;min-height:170px;object-fit:cover;border-radius:10px}
+.facts{margin:0;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.facts div{display:flex;align-items:center;gap:12px;color:var(--navy);font-size:14px}
+.facts div:first-child{font-weight:700;font-size:15px}
+.facts svg{width:22px;height:22px;flex:none;fill:var(--blue2)}
+
+.notes{list-style:none;margin:0;padding:4px 18px 10px}
+.notes li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;color:var(--navy)}
+.notes li+li{border-top:1px solid var(--line)}
+.notes .d{width:22px;height:22px;flex:none}
+.notes p{flex:1;margin:0}
+.notes time{color:var(--navy);font-size:13px;white-space:nowrap}
+
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 12px 14px}
+.qa button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:90px;padding:10px 6px;border-radius:14px;
+  border:1px solid #fff;background:linear-gradient(180deg,#f3f8ff,#cfe2ff);color:var(--navy);font-weight:600;font-size:14px;
+  box-shadow:0 8px 18px -10px rgba(12,60,160,.6),inset 0 0 0 1px rgba(26,95,214,.15);transition:translate .2s;
+}
+.qa button:hover{translate:0 -2px}
+.qa svg{width:32px;height:32px;fill:var(--blue)}
+
+/* empty states and loading */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;padding:24px;text-align:center;color:var(--ink2);font-size:14px;list-style:none}
+.empty svg{width:40px;height:40px;stroke:#9db8e6;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.empty b{color:var(--navy);font-size:15px}
+.ov.none{grid-template-columns:minmax(0,1fr)}
+.facts .empty{font-weight:400;color:var(--ink2);font-size:14px}.facts .empty b{font-weight:700}
+.ov.none img{display:none}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,#e4edfb,#f3f7fe,#e4edfb);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;font:700 13px var(--font);color:#fff;background:linear-gradient(135deg,#3b8cff,#0d3d9e)}
+.av:empty{display:none}
+.user div:has(b:empty){display:none}
+.user{padding-left:8px}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Responsive ===== */
+@media (max-width:1240px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-70px}}
+@media (max-width:1120px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;z-index:9;height:auto;flex-direction:row;align-items:center}
+  .logo{flex:none;width:120px;padding:6px 8px;border-radius:0 0 14px 0}
+  .nav{flex-direction:row;overflow-x:auto;padding:8px;scrollbar-width:none}
+  .nav a{flex:none;height:42px;gap:8px;font-size:14px}
+  .side-pic{display:none}
+  .head img.photo{width:100%;opacity:.35}
+  .user div{display:none}
+}
+@media (max-width:600px){
+  .main{padding:0 14px 30px}.head{margin:0 -14px;padding:12px 14px 0}
+  .ov,.qa{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ov{grid-template-columns:minmax(0,1fr)}
+  .fdate span{display:none}
+  .stat{padding:12px 12px 18px;gap:10px}.stat .ico{width:44px;height:44px}.stat .ico svg{width:22px;height:22px}.stat .go{display:none}.stat b{font-size:24px}
+}
+@media (max-width:400px){.fdate{display:none}}
+
+/* ===== Projects page ===== */
+.head.small{min-height:290px}
+.bar{position:relative;z-index:3;margin-top:-70px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border-radius:var(--r);
+  background:linear-gradient(180deg,#fff,#eef5ff);border:1px solid #fff;box-shadow:0 12px 28px -12px rgba(12,60,160,.45),inset 0 0 0 1px rgba(26,95,214,.12)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:var(--navy);font-weight:600}
+.tabs button span{min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:#e1ecfd;color:var(--blue2);font-size:12px;line-height:22px;text-align:center}
+.tabs button:hover{background:#e8f1ff}
+.tabs button[aria-selected=true]{background:linear-gradient(180deg,#4a9bff,#1f6fe8);color:#fff;box-shadow:0 8px 18px -8px rgba(26,95,214,.8),inset 0 1px 0 rgba(255,255,255,.45)}
+.tabs button[aria-selected=true] span{background:rgba(255,255,255,.25);color:#fff}
+.newbtn{margin-left:auto;display:flex;align-items:center;gap:10px;height:46px;padding:0 20px;border:0;border-radius:12px;color:#fff;font-weight:600;
+  background:linear-gradient(180deg,#2f7df0,#0d3d9e);box-shadow:0 10px 20px -8px rgba(13,61,158,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+.newbtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round}
+.plist{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{display:flex;flex-direction:column;overflow:hidden;transition:translate .2s,box-shadow .2s}
+.pc:hover{translate:0 -3px;box-shadow:0 20px 36px -18px rgba(12,60,160,.55),inset 0 0 0 1px rgba(26,95,214,.2)}
+.pc .ph{position:relative;aspect-ratio:16/9;margin:10px 10px 0;border-radius:12px;overflow:hidden;background:#dbe7f8}
+.pc .ph img{width:100%;height:100%;object-fit:cover}
+.chip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 4px 10px -4px var(--c)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.pc .bd{padding:14px 16px 6px;flex:1}
+.pc h3{font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.pc h3 svg{width:18px;height:18px;flex:none;fill:var(--blue2)}
+.pc dl{margin:10px 0 0;display:grid;gap:7px}
+.pc dl div{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--navy)}
+.pc dl svg{width:18px;height:18px;flex:none;fill:var(--blue2)}
+.pc dt{color:var(--ink2);width:66px;flex:none}
+.pc dd{margin:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .ft2{display:flex;align-items:center;justify-content:space-between;margin:10px 16px 0;padding:12px 0 14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.pc .ft2 a{display:flex;align-items:center;gap:6px;min-height:40px;color:var(--blue2);font-size:14px;font-weight:700}
+.pc .ft2 a svg{width:18px;height:18px;stroke:var(--blue2);fill:none;stroke-width:2.2}
+.pempty{grid-column:1/-1;min-height:340px}
+.pempty .newbtn{margin:8px 0 0}
+.sk-card{height:330px;border-radius:var(--r);background:linear-gradient(90deg,#e4edfb,#f6f9ff,#e4edfb);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@media (max-width:600px){.newbtn{margin-left:0;width:100%;justify-content:center}.plist{grid-template-columns:minmax(0,1fr)}}
+/* photo upload */
+.upl{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border:0;border-radius:18px;
+  background:rgba(12,36,97,.78);color:#fff;font-size:13px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+.upl:hover{background:rgba(13,61,158,.92)}
+.upl svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog{width:min(480px,calc(100% - 32px));padding:0;border:0;border-radius:20px;background:#fbfdff;color:var(--ink);box-shadow:0 30px 70px -20px rgba(8,30,90,.6)}
+dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
+.dh{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:18px;color:var(--navy)}
+.dh p{margin:2px 0 0;font-size:13px;color:var(--ink2)}
+.dh .x{margin-left:auto;width:40px;height:40px;border:0;border-radius:10px;background:none;display:grid;place-items:center}
+.dh .x:hover{background:#eef5ff}
+.dh .x svg{width:20px;height:20px;stroke:var(--navy);fill:none;stroke-width:2.2;stroke-linecap:round}
+.db{padding:18px 20px}
+.drop{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;border:2px dashed #a9c5f0;background:#f2f7ff;overflow:hidden;cursor:pointer;text-align:center;color:var(--ink2);font-size:14px}
+.drop:hover,.drop.over{border-color:#3b8cff;background:#e8f1ff}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.drop svg{width:44px;height:44px;stroke:#7fa6e6;fill:none;stroke-width:1.6;margin:0 auto 8px}
+.drop b{display:block;color:var(--navy);font-size:15px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hint{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.err{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red)}
+.err:empty{display:none}
+.df{display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px}
+.df button{height:46px;padding:0 22px;border-radius:12px;font-weight:600;border:0}
+.df .sec{color:var(--blue2);background:linear-gradient(180deg,#f3f8ff,#d6e6ff);box-shadow:inset 0 0 0 1px rgba(26,95,214,.18)}
+.df .pri{color:#fff;background:linear-gradient(180deg,#2f7df0,#0d3d9e);box-shadow:0 10px 20px -8px rgba(13,61,158,.8)}
+.df button:disabled{opacity:.5;cursor:default}
+.toast{visibility:hidden;position:fixed;right:24px;bottom:24px;z-index:20;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:14px;background:#fff;color:var(--navy);font-weight:600;box-shadow:0 18px 40px -12px rgba(12,60,160,.5);translate:0 calc(100% + 40px);transition:translate .3s,visibility .3s}
+.toast.on{translate:0 0;visibility:visible}
+.toast svg{width:22px;height:22px}
+@media (max-width:600px){.df button{flex:1}}
+
+/* ===== Project details page ===== */
+.crumb{display:flex;align-items:center;gap:6px;font-size:14px;color:#dbe8ff;margin-bottom:8px;flex-wrap:wrap}
+.crumb a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4)}
+.crumb svg{width:14px;height:14px;stroke:#dbe8ff;fill:none;stroke-width:2.4}
+.head.small .hero{padding-top:30px}
+.hero h1.pname{max-width:780px;font-size:clamp(24px,2.4vw,34px)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}
+.tag.st{background:var(--c);border-color:transparent;box-shadow:0 4px 10px -4px var(--c)}
+.tag.st::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.bar .tabs{flex:1;flex-wrap:nowrap;-webkit-mask:linear-gradient(90deg,#000 92%,transparent);mask:linear-gradient(90deg,#000 92%,transparent);padding-right:20px}
+.bar .tabs button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.newbtn.ghost{margin-left:0;color:var(--blue2);background:linear-gradient(180deg,#f3f8ff,#d6e6ff);box-shadow:inset 0 0 0 1px rgba(26,95,214,.18)}
+.newbtn.ghost svg{stroke:var(--blue2)}
+.acts{display:flex;gap:10px;flex:none}
+@media (max-width:1700px) and (min-width:601px){.bar .tabs button{padding:0 11px;gap:6px}.bar .tabs button svg{display:none}}
+.acts [hidden],.acts[hidden]{display:none}
+.acts .newbtn{margin-left:0}
+.panel{margin-top:18px}
+.panel[hidden]{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:grid;gap:16px}
+.ch .cnt{margin-left:auto;font-weight:700;color:var(--blue2);font-size:14px}
+.ch button.lnk{margin-left:auto;border:0;background:none;display:flex;align-items:center;gap:6px;color:var(--blue2);font-weight:600;font-size:14px;min-height:40px;white-space:nowrap}
+.ch button.lnk svg{width:18px;height:18px;stroke:var(--blue2);fill:none;stroke-width:2.2}
+.ch svg.i{width:22px;height:22px;flex:none;fill:none;stroke:var(--blue2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.info{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;padding:14px 18px 18px}
+.facts2{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.facts2 div{min-width:0}
+.facts2 dt{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.facts2 dd{margin:2px 0 0;font-weight:600;color:var(--navy);font-size:15px;overflow-wrap:anywhere}
+.pimg{position:relative;border-radius:12px;overflow:hidden;background:#dbe7f8;aspect-ratio:4/3;align-self:start}
+.pimg img{width:100%;height:100%;object-fit:cover}
+
+.prog{padding:14px 18px 18px}
+.prog .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.prog b{font-size:30px;color:var(--navy);line-height:1}
+.prog small{color:var(--ink2);font-size:13px}
+.meter{height:10px;border-radius:5px;background:#e1ecfd;overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3b8cff,#0d3d9e)}
+.mini{display:flex;align-items:center;gap:12px;padding:12px 18px 16px;flex-wrap:wrap}
+.avs{display:flex}
+.avs span{width:36px;height:36px;border-radius:50%;margin-left:-8px;border:2px solid #fff;display:grid;place-items:center;overflow:hidden;font:700 12px var(--font);color:#fff;background:linear-gradient(135deg,#3b8cff,#0d3d9e)}
+.avs span:first-child{margin-left:0}
+.avs img{width:100%;height:100%;object-fit:cover}
+.mini p{margin:0;color:var(--ink2);font-size:14px;flex:1;min-width:140px}
+.flag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--fc);background:color-mix(in srgb,var(--fc) 13%,#fff)}
+.flag.ok{--fc:#15884a}.flag.soon{--fc:#b45a00}.flag.bad{--fc:#c0262d}.flag.info{--fc:#1a5fd6}.flag.mute{--fc:#5a6b8c}
+.cempty{min-height:120px;padding:18px}
+
+/* files */
+.ftype{width:30px;height:34px;flex:none;border-radius:5px;position:relative;display:grid;place-items:end center;padding-bottom:4px;font:800 8px var(--font);color:#fff;background:#7d8aa5}
+.ftype::before{content:"";position:absolute;right:0;top:0;border:5px solid;border-color:#fff #fff rgba(0,0,0,.2) rgba(0,0,0,.2)}
+.ftype.pdf{background:#e2262e}.ftype.doc{background:#2a6fe0}.ftype.xls{background:#17955a}.ftype.img{background:#8a4fe0}.ftype.dwg{background:#0f8a96}
+.fl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.folders{list-style:none;margin:0;padding:8px}
+.folders button{width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--navy);font-weight:500;text-align:left}
+.folders button svg{width:18px;height:18px;flex:none;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linejoin:round}
+.folders button span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folders button em{font-style:normal;font-size:12px;color:var(--ink2)}
+.folders button:hover{background:#eef5ff}
+.folders button[aria-current=true]{background:#e1ecfd;color:var(--blue2);font-weight:700}
+.folders button[aria-current=true] em{color:var(--blue2)}
+.ftools{display:flex;gap:10px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ftools .fs{flex:1;min-width:180px;position:relative}
+.ftools .fs svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:2.2}
+.ftools input,.ftools select{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:#f7faff;padding:0 12px 0 38px;font:16px var(--font);color:var(--ink)}
+.ftools select{width:auto;padding:0 12px;font-size:15px}
+.ftab{width:100%;border-collapse:collapse;font-size:14px}
+.ftab th{text-align:left;font-size:12px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ftab td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--navy);vertical-align:middle}
+.ftab tr:last-child td{border-bottom:0}
+.ftab .nm{display:flex;align-items:center;gap:12px;min-width:0}
+.ftab .nm b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+.ftab .nm small{display:block;color:var(--ink2);font-size:12px}
+.ftab .ac{display:flex;gap:2px;justify-content:flex-end}
+.ftab .mut{color:var(--ink2);white-space:nowrap}
+.dropz{margin:12px;padding:16px;border:2px dashed #a9c5f0;border-radius:14px;background:#f2f7ff;text-align:center;color:var(--ink2);font-size:14px;cursor:pointer}
+.dropz b{color:var(--navy)}
+.dropz:hover,.dropz.over{border-color:#3b8cff;background:#e8f1ff}
+.dropz svg{width:28px;height:28px;margin:0 auto 6px;stroke:#7fa6e6;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.uplog{margin:0 12px 12px;font-size:14px;font-weight:600}
+.uplog:empty{display:none}
+.uplog.bad{color:var(--red)}
+
+/* people / equipment / tasks / history */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.pp{display:flex;align-items:center;gap:14px;padding:16px}
+.pp .pa{width:56px;height:56px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:700 18px var(--font);color:#fff;background:linear-gradient(135deg,#3b8cff,#0d3d9e);box-shadow:0 0 0 3px #fff,0 6px 14px -6px rgba(12,60,160,.6)}
+.pp .pa img{width:100%;height:100%;object-fit:cover}
+.pp b{display:block;color:var(--navy);font-size:16px}
+.pp small{display:block;color:var(--ink2);font-size:13px}
+.pp .flag{margin-top:6px}
+.pp a{color:inherit}
+.eqs{display:grid;gap:12px}
+.eq{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 16px 12px 12px}
+.eq .th{width:84px;height:64px;border-radius:10px;background:#eef5ff;overflow:hidden;display:grid;place-items:center}
+.eq .th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.eq .th svg{width:30px;height:30px;stroke:#7fa6e6;fill:none;stroke-width:1.8}
+.eq b{display:block;color:var(--navy);font-size:16px}
+.eq small{display:block;color:var(--ink2);font-size:13px}
+.eq .warn{color:#b45a00;font-weight:600}
+.eq .rt{text-align:right;display:grid;gap:4px;justify-items:end;font-size:13px;color:var(--ink2)}
+.tasks{list-style:none;margin:0;padding:4px 18px 10px}
+.tasks li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0}
+.tasks li+li{border-top:1px solid var(--line)}
+.tasks .ck{width:22px;height:22px;border-radius:50%;border:2px solid #a9c5f0;display:grid;place-items:center}
+.tasks .done .ck{background:#19a85a;border-color:#19a85a}
+.tasks .ck svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3}
+.tasks b{display:block;color:var(--navy);font-weight:600}
+.tasks .done b{color:var(--ink2);text-decoration:line-through}
+.tasks small{display:block;color:var(--ink2);font-size:13px}
+.tasks .tm{display:grid;gap:6px;justify-items:end}
+.tasks .tm .meter{width:110px;height:6px;margin:0}
+.hist{list-style:none;margin:0;padding:10px 18px 14px}
+.hist li{position:relative;padding:0 0 18px 28px}
+.hist li::before{content:"";position:absolute;left:5px;top:6px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--blue)}
+.hist li::after{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.hist li:last-child{padding-bottom:4px}.hist li:last-child::after{display:none}
+.hist b{color:var(--navy);font-weight:600}
+.hist p{margin:0;color:var(--navy);font-size:14px}
+.hist small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.nf{margin-top:18px}
+/* quotations + contracts */
+.qsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.qsum .card{padding:16px 18px}
+.qsum small{display:block;color:var(--ink2);font-size:13px;font-weight:600}
+.qsum b{display:block;margin-top:2px;color:var(--navy);font-size:22px}
+.ch .newbtn{height:40px;padding:0 16px;font-size:14px}
+.ftab td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.qic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#e1ecfd}
+.qic svg{width:18px;height:18px;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cdlg{width:min(620px,calc(100% - 32px))}
+.cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.cgrid label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--navy)}
+.cgrid .w2{grid-column:1/-1}
+.cgrid input,.cgrid select{height:44px;border-radius:11px;border:1px solid #cfdcf2;background:#f7faff;padding:0 12px;font:15px var(--font);color:var(--ink);width:100%}
+.cgrid input[type=file]{padding:9px 10px;height:auto}
+@media (max-width:600px){.qsum{grid-template-columns:minmax(0,1fr)}.cgrid{grid-template-columns:minmax(0,1fr)}.ch .newbtn{height:36px;padding:0 12px;font-size:13px;gap:6px}.ch .newbtn svg{width:16px;height:16px}.ch h2{flex:none}}
+.sk-row{height:72px;border-radius:var(--r);background:linear-gradient(90deg,#e4edfb,#f6f9ff,#e4edfb);background-size:200% 100%;animation:sk 1.2s linear infinite}
+
+@media (max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:980px){.fl{grid-template-columns:minmax(0,1fr)}.folders{display:flex;overflow-x:auto;gap:6px;scrollbar-width:none}.folders li{flex:none}.folders button{width:auto}}
+@media (max-width:760px){
+  .info{grid-template-columns:minmax(0,1fr)}
+  .ftab thead{display:none}
+  .ftab tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .ftab td{padding:0;border:0}
+  .ftab td.c1{order:0;flex:1 1 0}
+  .ftab td.ac{order:1;flex:none}
+  .ftab td.mut{order:2;font-size:12px}
+  .ftab td.c1+td.mut{margin-left:42px}
+  .ftab td.hm{display:none}
+  .ftab td.c1{min-width:calc(100% - 110px)}
+  .ftab tr:last-child{border-bottom:0}
+}
+@media (max-width:600px){
+  .bar{flex-wrap:wrap}.bar .tabs{flex-basis:100%}
+  .acts{width:100%}.acts .newbtn{flex:1;justify-content:center;width:auto}
+  .facts2{grid-template-columns:minmax(0,1fr)}
+  .eq{grid-template-columns:64px minmax(0,1fr);gap:12px}.eq .th{width:64px;height:52px}
+  .eq .rt{grid-column:1/-1;justify-items:start;text-align:left;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tasks li{grid-template-columns:24px minmax(0,1fr)}.tasks .tm{grid-column:2;justify-items:start}
+}
+
+@media (max-width:600px){
+  .head.small{min-height:auto;padding-bottom:90px}
+  #sumy{flex-wrap:wrap;gap:6px 14px!important;overflow:visible}
+  #sumy>*{white-space:nowrap}
+  .acts{flex-wrap:wrap}
+  .acts .newbtn{flex:1 1 40%;padding:0 12px;font-size:15px;white-space:nowrap}
+  .acts .newbtn:last-child{order:-1;flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <a class="logo" href="index.html" aria-label="Advanced Power Company, home"><img src="images/logo.png" alt="APC – Advanced Power Company"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html"><img class="nic" src="images/icons/substation.jpg" alt="">Dashboard</a>
+      <a href="projects.html" aria-current="page"><img class="nic" src="images/icons/project-plans.jpg" alt="">Projects</a>
+      <a href="testing-equipment.html"><img class="nic" src="images/icons/test-set.jpg" alt="">Testing Equipment</a>
+      <a href="test-templates.html"><img class="nic" src="images/icons/documents.jpg" alt="">Library</a>
+      <a href="team.html"><img class="nic" src="images/icons/safety-team.jpg" alt="">Team</a>
+      <a href="settings.html"><img class="nic" src="images/icons/settings.jpg" alt="">Settings</a>
+    </nav>
+    <div class="side-pic">
+      <img src="images/sidebar.jpg" alt="">
+      <p>Engineering Excellence …<br>Powering Tomorrow</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="head small">
+      <img class="photo" id="hphoto" src="images/hero.jpg" alt="">
+      <header class="top">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="q" type="search" placeholder="Search in this project..." aria-label="Search files, team, equipment and tasks in this project">
+        </label>
+        <div class="top-r">
+          <button class="bell" id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><em id="unread" hidden></em></button>
+          <button class="user" id="user" aria-label="Account menu"><span class="av" id="av"></span><div><b id="uname"></b><small id="urole"></small></div><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+      </header>
+      <div class="hero">
+        <nav class="crumb" aria-label="Breadcrumb"><a href="projects.html">Projects</a><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><span id="cref"></span></nav>
+        <h1 class="pname" id="pname"><span class="skel" style="display:block;width:340px;max-width:80%;height:30px;opacity:.5"></span></h1>
+        <div class="tags" id="ptags"></div>
+      </div>
+    </section>
+
+    <section class="bar" aria-label="Project sections">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="acts" id="acts" hidden>
+        <a class="newbtn ghost" id="editBtn" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</a>
+        <button class="newbtn" type="button" id="upBtn"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/></svg>Upload files</button>
+      </div>
+    </section>
+
+    <div id="body">
+      <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="tab-overview"></section>
+      <section class="panel" id="p-files" role="tabpanel" aria-labelledby="tab-files" hidden></section>
+      <section class="panel" id="p-team" role="tabpanel" aria-labelledby="tab-team" hidden></section>
+      <section class="panel" id="p-equipment" role="tabpanel" aria-labelledby="tab-equipment" hidden></section>
+      <section class="panel" id="p-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden></section>
+      <section class="panel" id="p-quotations" role="tabpanel" aria-labelledby="tab-quotations" hidden></section>
+      <section class="panel" id="p-contracts" role="tabpanel" aria-labelledby="tab-contracts" hidden></section>
+      <section class="panel" id="p-history" role="tabpanel" aria-labelledby="tab-history" hidden></section>
+    </div>
+    <dialog id="cdlg" aria-labelledby="cdlgT">
+      <form id="cform" novalidate>
+        <div class="dh"><div><h2 id="cdlgT">Add contract</h2><p>The signed contract and its key dates.</p></div><button type="button" class="x" value="cancel" id="cx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="db cgrid">
+          <label class="w2">Title<input name="title" required placeholder="e.g. Testing and commissioning contract"></label>
+          <label>Contract no.<input name="number"></label>
+          <label>Status<select name="status"><option value="signed">Signed</option><option value="active">In progress</option><option value="completed">Completed</option><option value="draft">Draft</option><option value="cancelled">Cancelled</option></select></label>
+          <label>Signed on<input type="date" name="signedOn"></label>
+          <label>Value<input name="value" inputmode="decimal" placeholder="0.00"></label>
+          <label>Start date<input type="date" name="startDate"></label>
+          <label>End date<input type="date" name="endDate"></label>
+          <label>Currency<select name="currency"><option>EGP</option><option>USD</option><option>EUR</option><option>SAR</option><option>AED</option></select></label>
+          <label>Contract file<input type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp"></label>
+          <p class="err w2" id="cerr" role="alert"></p>
+        </div>
+        <div class="df"><button type="button" class="sec" id="ccancel">Cancel</button><button class="pri" id="csave">Save contract</button></div>
+      </form>
+    </dialog>
+  </main>
+</div>
+<input type="file" id="fpick" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.dwg">
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ===================================================================
+   Project details. Nothing on this page is hardcoded: every value
+   comes from the API. The project is chosen by ?id=… in the URL and
+   the open tab is kept in the #hash (#files, #team …).
+
+   GET  API.me                      -> { name, role, unreadNotifications }
+   GET  /api/projects/{id}          -> { id, reference, name,
+          status: "active"|"tender"|"completed", client, siteName,
+          location, voltage, switchgear, type, clientPO, startDate,
+          plannedEnd, projectManager, progress (0-100, optional),
+          imageUrl, editUrl (optional) }
+   GET  /api/projects/{id}/files    -> { folders:[{id,name}],
+          files:[{id,name,folderId,version,size,uploadedBy,updatedAt,
+                  downloadUrl,previewUrl}] }
+   GET  /api/projects/{id}/team     -> [{ id, name, role, photoUrl, url,
+          from, to, alert:{ text, level:"soon"|"bad" } (optional) }]
+   GET  /api/projects/{id}/equipment-> [{ id, name, manufacturer, model,
+          serialNumber, calibrationDue, imageUrl, url, from, to }]
+   GET  /api/projects/{id}/tasks    -> [{ id, title, status:
+          "todo"|"in_progress"|"done", progress, assignee, dueDate }]
+   GET  /api/projects/{id}/history  -> [{ who, what, when }]
+   POST /api/projects/{id}/files    multipart: "files" (one or more),
+          "folderId" (optional) -> 2xx
+   A failed or empty request shows a clean empty state.
+   =================================================================== */
+const API = { me:'/api/me', projects:'/api/projects' };
+const DEFAULT_IMG = 'images/project.jpg';
+const MAX_MB = 50;
+const ACCEPT = /\.(pdf|docx?|xlsx?|jpe?g|png|webp|dwg)$/i;
+
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S = (p, c='') => `<svg viewBox="0 0 24 24"${c?` class="${c}"`:''}>${p}</svg>`;
+const I = {
+  quote:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  contract:'<path d="M4 4h12l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 10h8M8 14h5M14 19c1-2 2-2 3 0s2 2 3 0"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  files:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  team:'<path d="M5.5 11a6.5 6.5 0 0 1 13 0"/><path d="M3.5 11h17M10.5 4.7V8M13.5 4.7V8"/><path d="M8 11.5a4 4 0 0 0 8 0"/><path d="M4 22c.8-3.4 4-5.3 8-5.3s7.2 1.9 8 5.3"/>',
+  eq:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 12.5a5 5 0 0 1 10 0"/><path d="m12 12.5 2.6-3"/><path d="M8 16l-2.5 5M16 16l2.5 5M6 4V2.5M18 4V2.5"/>',
+  tasks:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 8 1.5 1.5L12 7M8 14l1.5 1.5L12 13M14 8.5h3M14 14.5h3"/>',
+  hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+  dl:'<path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  up:'<path d="M12 16V4m-5 5 5-5 5 5M4 20h16"/>',
+  arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  tick:'<path d="m6 12.5 4 4L18 8"/>',
+  site:'<rect x="4.5" y="9" width="15" height="11" rx="1.6"/><path d="M8.5 9V5.5M12 9V4M15.5 9V5.5M7.5 5.5h2M11 4h2M14.5 5.5h2M2.5 20h19"/><path d="m12.9 11.2-2.3 3.5h2.8l-2.3 3.5"/>'
+};
+const STATUS = { active:{t:'Active',c:'#1a6be8'}, tender:{t:'Tender',c:'#7b3fe4'}, completed:{t:'Completed',c:'#19a85a'} };
+const TABS = [['overview','Overview',I.info],['files','Files',I.files],['team','Team',I.team],['equipment','Equipment',I.eq],['tasks','Tasks',I.tasks],['quotations','Quotations',I.quote],['contracts','Contracts',I.contract],['history','History',I.hist]];
+
+const id = new URLSearchParams(location.search).get('id');
+const base = id ? `${API.projects}/${encodeURIComponent(id)}` : '';
+const D = { project:undefined, files:undefined, team:undefined, equipment:undefined, tasks:undefined, quotations:undefined, contracts:undefined, history:undefined };
+let tab = TABS.some(t=>t[0]===location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+let folder = 'all';
+const q = $('q');
+
+/* ---------- helpers ---------- */
+const DAY = 864e5;
+const toDate = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d : null; };
+const fmt = v => { const d = toDate(v); return d ? d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : ''; };
+const ago = v => { const d = toDate(v); if (!d) return ''; const s = (Date.now()-d)/1000;
+  if (s < 3600) return Math.max(1,Math.round(s/60))+' min ago'; if (s < 86400) return Math.round(s/3600)+' h ago';
+  if (s < 172800) return 'Yesterday'; if (s < 604800) return Math.round(s/86400)+' d ago'; return fmt(v); };
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const daysTo = v => { const d = toDate(v); return d ? Math.round((d - today())/DAY) : null; };
+const initials = n => String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const size = b => { b = Number(b); if (!b) return ''; return b < 1048576 ? Math.max(1,Math.round(b/1024))+' KB' : (b/1048576).toFixed(1)+' MB'; };
+const kind = n => { const e = (String(n).split('.').pop()||'').toLowerCase();
+  return e==='pdf'?['pdf','PDF']:/^docx?$/.test(e)?['doc','DOC']:/^xlsx?$/.test(e)?['xls','XLS']:/^(jpe?g|png|webp|gif)$/.test(e)?['img','IMG']:e==='dwg'?['dwg','DWG']:['', (e||'FILE').slice(0,4).toUpperCase()]; };
+const ftype = n => { const [c,t] = kind(n); return `<span class="ftype ${c}">${esc(t)}</span>`; };
+const list = (v,k) => Array.isArray(v) ? v : (Array.isArray(v?.[k]) ? v[k] : []);
+const empty = (title, text, icon=I.site, cls='') => `<div class="empty ${cls}">${S(icon)}<b>${esc(title)}</b>${text?esc(text):''}</div>`;
+const loading = n => '<div class="stack">'+'<div class="sk-row"></div>'.repeat(n)+'</div>';
+const term = () => q.value.trim().toLowerCase();
+const match = (...v) => { const t = term(); return !t || v.some(x => String(x??'').toLowerCase().includes(t)); };
+function calib(due){
+  const n = daysTo(due);
+  if (n === null) return '<span class="flag mute">No due date</span>';
+  if (n < 0) return '<span class="flag bad">Expired</span>';
+  if (n <= 30) return `<span class="flag soon">Due in ${n} d</span>`;
+  return '<span class="flag ok">Valid</span>';
+}
+function counts(){
+  const n = k => D[k] === undefined ? '–' : (k==='files' ? list(D.files,'files').length : list(D[k],k).length);
+  return { files:n('files'), team:n('team'), equipment:n('equipment'), tasks:n('tasks'), quotations:n('quotations'), contracts:n('contracts') };
+}
+
+/* ---------- header and tabs ---------- */
+function renderHead(){
+  const p = D.project;
+  if (p === undefined) return;
+  if (!p){
+    $('pname').textContent = 'Project not found'; $('cref').textContent = ''; $('ptags').innerHTML = '';
+    document.title = 'APC Smart Engineering project';
+    return;
+  }
+  document.title = `${p.name || 'Project'} · APC Smart Engineering`;
+  $('pname').textContent = p.name || 'Untitled project';
+  $('cref').textContent = p.reference || p.name || '';
+  $('hphoto').src = p.imageUrl || DEFAULT_IMG; $('hphoto').alt = p.name || '';
+  const st = STATUS[p.status];
+  $('ptags').innerHTML = [st ? `<span class="tag st" style="--c:${st.c}">${st.t}</span>` : '',
+    ...[p.switchgear, p.voltage, p.type].filter(Boolean).map(v=>`<span class="tag">${esc(v)}</span>`)].join('');
+  $('acts').hidden = false;
+  const e = $('editBtn'); if (p.editUrl){ e.href = p.editUrl; e.hidden = false; }
+}
+function renderTabs(){
+  const c = counts();
+  $('tabs').innerHTML = TABS.map(([k,l,ic]) => `<button role="tab" id="tab-${k}" data-k="${k}" aria-controls="p-${k}" aria-selected="${k===tab}">${S(ic)}${l}${k in c ? `<span>${c[k]}</span>` : ''}</button>`).join('');
+  TABS.forEach(([k]) => $('p-'+k).hidden = k !== tab);
+  $('tab-'+tab)?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+/* ---------- Overview ---------- */
+function renderOverview(){
+  const el = $('p-overview'), p = D.project;
+  if (p === undefined){ el.innerHTML = loading(3); return; }
+  const facts = [['Client',p.client],['Site',p.siteName],['Location',p.location],['Voltage levels',p.voltage],['Switchgear',p.switchgear],['Type',p.type],
+    ['Client PO',p.clientPO],['Start',fmt(p.startDate)],['Planned end',fmt(p.plannedEnd)],['Project manager',p.projectManager]]
+    .filter(r=>r[1]).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const tasks = list(D.tasks,'tasks'), done = tasks.filter(t=>t.status==='done').length;
+  const late = tasks.filter(t=>t.status!=='done' && daysTo(t.dueDate) !== null && daysTo(t.dueDate) < 0).length;
+  const pct = Number.isFinite(Number(p.progress)) && p.progress !== null && p.progress !== '' ? Math.max(0,Math.min(100,Math.round(p.progress)))
+            : tasks.length ? Math.round(done/tasks.length*100) : null;
+  const team = list(D.team,'team'), eq = list(D.equipment,'equipment');
+  const roles = [...new Set(team.map(m=>m.role).filter(Boolean))].slice(0,4).join(', ');
+  const soon = eq.filter(x => { const n = daysTo(x.calibrationDue); return n !== null && n <= 30; });
+  const files = list(D.files,'files').slice().sort((a,b)=>(toDate(b.updatedAt)||0)-(toDate(a.updatedAt)||0)).slice(0,4);
+  const head = (ic,t,right='') => `<div class="ch">${S(ic,'i')}<h2>${t}</h2>${right}</div>`;
+  const go = (k,t) => `<button class="lnk" type="button" data-go="${k}">${t}${S(I.arrow)}</button>`;
+
+  el.innerHTML = `<div class="two">
+    <div class="stack">
+      <article class="card">${head(I.site,'Project &amp; substation')}
+        <div class="info"><dl class="facts2">${facts || `<div style="grid-column:1/-1">${empty('No details yet','Project details will appear here.')}</div>`}</dl>
+        <div class="pimg"><img src="${esc(p.imageUrl || DEFAULT_IMG)}" alt="${esc(p.name)}"></div></div></article>
+      <article class="card">${head(I.files,'Latest files', D.files !== undefined ? go('files','Open files') : '')}
+        ${D.files === undefined ? '<div class="cempty"><div class="skel"></div></div>' : files.length ? `<ul class="files">${files.map(f=>`<li>${ftype(f.name)}<div class="fname"><b>${esc(f.name)}</b><small>${esc(folderName(f.folderId))}</small></div><span class="fdate">${esc(ago(f.updatedAt))}</span></li>`).join('')}</ul>` : empty('No files yet','Upload files to this project to see them here.',I.files,'cempty')}
+      </article>
+    </div>
+    <div class="stack">
+      <article class="card">${head(I.tasks,'Progress', pct!==null ? `<span class="cnt">${pct}%</span>` : '')}
+        <div class="prog">${pct===null ? '<small>No progress yet.</small>' :
+          `<div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Project progress"><i style="width:${pct}%"></i></div>
+           <p style="margin:10px 0 0"><small>${tasks.length ? `${done} of ${tasks.length} tasks done` : ''}${late ? ` · <span class="flag bad">${late} overdue</span>` : ''}</small></p>`}</div></article>
+      <article class="card">${head(I.team,'Team', go('team','View'))}
+        ${team.length ? `<div class="mini"><div class="avs">${team.slice(0,5).map(m=>`<span title="${esc(m.name)}">${m.photoUrl ? `<img src="${esc(m.photoUrl)}" alt="">` : esc(initials(m.name))}</span>`).join('')}${team.length>5?`<span>+${team.length-5}</span>`:''}</div><p>${esc(roles || `${team.length} member${team.length>1?'s':''}`)}</p></div>`
+          : D.team === undefined ? '<div class="cempty"><div class="skel"></div></div>' : empty('No team members yet','',I.team,'cempty')}</article>
+      <article class="card">${head(I.eq,'Equipment on site', go('equipment','View'))}
+        ${eq.length ? `<div class="mini"><p><b style="color:var(--navy)">${eq.length}</b> instrument${eq.length>1?'s':''}</p>${soon.length ? `<span class="flag ${soon.some(x=>daysTo(x.calibrationDue)<0)?'bad':'soon'}">${soon.length} calibration${soon.length>1?'s':''} to follow up</span>` : '<span class="flag ok">All calibrations valid</span>'}</div>`
+          : D.equipment === undefined ? '<div class="cempty"><div class="skel"></div></div>' : empty('No equipment assigned','',I.eq,'cempty')}</article>
+    </div></div>`;
+}
+
+/* ---------- Files ---------- */
+function folderName(fid){ const f = list(D.files,'folders').find(x=>String(x.id)===String(fid)); return f ? f.name : ''; }
+function renderFiles(){
+  const el = $('p-files');
+  if (D.files === undefined){ el.innerHTML = loading(3); return; }
+  const folders = list(D.files,'folders'), files = list(D.files,'files');
+  const count = fid => files.filter(f=>String(f.folderId)===String(fid)).length;
+  const shown = files.filter(f => (folder==='all' || String(f.folderId)===String(folder)) && match(f.name, f.uploadedBy, folderName(f.folderId)))
+    .sort((a,b)=>(toDate(b.updatedAt)||0)-(toDate(a.updatedAt)||0));
+  const fbtn = (k,n,c) => `<li><button type="button" data-folder="${esc(k)}" aria-current="${String(folder)===String(k)}">${S(I.files)}<span>${esc(n)}</span><em>${c}</em></button></li>`;
+  const cur = folder==='all' ? '' : folderName(folder);
+  el.innerHTML = `<div class="fl">
+    <nav class="card" aria-label="Folders"><div class="ch">${S(I.files,'i')}<h2>Folders</h2></div>
+      <ul class="folders">${fbtn('all','All files',files.length)}${folders.map(f=>fbtn(f.id,f.name,count(f.id))).join('')}</ul></nav>
+    <div class="card">
+      <div class="ftools"><label class="fs">${S('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>')}<input type="search" id="fq" placeholder="Search files..." aria-label="Search files" value="${esc(q.value)}"></label></div>
+      ${shown.length ? `<table class="ftab"><thead><tr><th>Name</th><th>Version</th><th>Size</th><th>Uploaded by</th><th>Updated</th><th><span class="sr" style="position:absolute;clip-path:inset(50%)">Actions</span></th></tr></thead><tbody>
+        ${shown.map(f=>`<tr><td class="c1"><div class="nm">${ftype(f.name)}<div style="min-width:0"><b title="${esc(f.name)}">${esc(f.name)}</b>${folder==='all'&&folderName(f.folderId)?`<small>${esc(folderName(f.folderId))}</small>`:''}</div></div></td>
+          <td class="mut">${f.version ? 'v'+esc(String(f.version).replace(/^v/i,'')) : ''}</td><td class="mut">${esc(size(f.size))}</td>
+          <td class="mut hm">${esc(f.uploadedBy)}</td><td class="mut">${esc(ago(f.updatedAt))}</td>
+          <td class="ac">${f.previewUrl?`<a class="dl" href="${esc(f.previewUrl)}" target="_blank" rel="noopener" aria-label="Preview ${esc(f.name)}">${S(I.eye)}</a>`:''}${f.downloadUrl?`<a class="dl" href="${esc(f.downloadUrl)}" download aria-label="Download ${esc(f.name)}">${S(I.dl)}</a>`:''}${window.APC_DEL?APC_DEL(f.deleteUrl, f.name):''}</td></tr>`).join('')}
+      </tbody></table>` : files.length ? empty(term() ? 'No matching files' : 'This folder is empty', term() ? 'Try a different search.' : 'Drop files below to add them here.', I.files, 'cempty')
+                       : empty('No files yet','Upload the first files for this project.',I.files,'cempty')}
+      <div class="dropz" id="dropz" role="button" tabindex="0">${S(I.up)}Drop files here to add them${cur ? ` to <b>${esc(cur)}</b>` : ''} · Word, PDF, Excel, images, DWG</div>
+      <p class="uplog" id="uplog" role="status"></p>
+    </div></div>`;
+  const fq = $('fq'); fq.addEventListener('input', ()=>{ q.value = fq.value; const pos = fq.selectionStart; renderPanel(); const n=$('fq'); n.focus(); n.setSelectionRange(pos,pos); });
+  const dz = $('dropz');
+  dz.addEventListener('click', ()=>$('fpick').click());
+  dz.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); $('fpick').click(); } });
+  ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over');}));
+  ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over');}));
+  dz.addEventListener('drop', e=>upload([...e.dataTransfer.files]));
+}
+
+/* ---------- Team ---------- */
+function renderTeam(){
+  const el = $('p-team');
+  if (D.team === undefined){ el.innerHTML = loading(2); return; }
+  const all = list(D.team,'team'), shown = all.filter(m=>match(m.name,m.role));
+  if (!shown.length){ el.innerHTML = `<div class="card">${empty(all.length?'No matching people':'No team members yet', all.length?'Try a different search.':'People assigned to this project will appear here.', I.team)}</div>`; return; }
+  el.innerHTML = `<div class="people">${shown.map(m=>{
+    const per = [fmt(m.from), m.to ? fmt(m.to) : (m.from ? 'now' : '')].filter(Boolean).join(' → ');
+    const inner = `<span class="pa">${m.photoUrl?`<img src="${esc(m.photoUrl)}" alt="">`:esc(initials(m.name))}</span>
+      <div style="min-width:0"><b>${esc(m.name)}</b><small>${esc(m.role)}</small>${per?`<small>${esc(per)}</small>`:''}
+      ${m.alert?.text?`<span class="flag ${m.alert.level==='bad'?'bad':'soon'}">${esc(m.alert.text)}</span>`:''}</div>`;
+    return m.url ? `<a class="card pp" href="${esc(m.url)}">${inner}</a>` : `<article class="card pp">${inner}</article>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- Equipment ---------- */
+function renderEquipment(){
+  const el = $('p-equipment');
+  if (D.equipment === undefined){ el.innerHTML = loading(3); return; }
+  const all = list(D.equipment,'equipment'), shown = all.filter(x=>match(x.name,x.manufacturer,x.model,x.serialNumber));
+  if (!shown.length){ el.innerHTML = `<div class="card">${empty(all.length?'No matching equipment':'No equipment assigned', all.length?'Try a different search.':'Test instruments taken to site will appear here.', I.eq)}</div>`; return; }
+  const end = toDate(D.project?.plannedEnd);
+  el.innerHTML = `<div class="eqs">${shown.map(x=>{
+    const due = toDate(x.calibrationDue), before = end && due && due < end && due >= today();
+    const sub = [[x.manufacturer,x.model].filter(Boolean).join(' · '), x.serialNumber ? 'SN '+x.serialNumber : ''].filter(Boolean).join(' · ');
+    const per = [fmt(x.from), x.to ? fmt(x.to) : (x.from ? 'now' : '')].filter(Boolean).join(' → ');
+    return `<article class="card eq"><span class="th">${x.imageUrl?`<img src="${esc(x.imageUrl)}" alt="" loading="lazy">`:S(I.eq)}</span>
+      <div style="min-width:0"><b>${x.url?`<a href="${esc(x.url)}">${esc(x.name)}</a>`:esc(x.name)}</b><small>${esc(sub)}</small>
+        ${before?'<small class="warn">Calibration ends before the project end date</small>':''}</div>
+      <div class="rt">${calib(x.calibrationDue)}${due?`<span>Due ${esc(fmt(due))}</span>`:''}${per?`<span>${esc(per)}</span>`:''}</div></article>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- Tasks ---------- */
+function renderTasks(){
+  const el = $('p-tasks');
+  if (D.tasks === undefined){ el.innerHTML = loading(3); return; }
+  const all = list(D.tasks,'tasks'), shown = all.filter(t=>match(t.title,t.assignee))
+    .sort((a,b)=>(a.status==='done')-(b.status==='done') || (toDate(a.dueDate)||Infinity)-(toDate(b.dueDate)||Infinity));
+  if (!shown.length){ el.innerHTML = `<div class="card">${empty(all.length?'No matching tasks':'No tasks yet', all.length?'Try a different search.':'Tasks for this project will appear here.', I.tasks)}</div>`; return; }
+  el.innerHTML = `<div class="card"><ul class="tasks">${shown.map(t=>{
+    const done = t.status==='done', n = daysTo(t.dueDate);
+    const flag = done ? '<span class="flag ok">Done</span>' : n!==null && n<0 ? '<span class="flag bad">Overdue</span>'
+      : t.status==='in_progress' ? '<span class="flag info">In progress</span>' : '<span class="flag mute">To do</span>';
+    const pr = Number(t.progress);
+    return `<li class="${done?'done':''}"><span class="ck">${done?S(I.tick):''}</span>
+      <div style="min-width:0"><b>${esc(t.title)}</b><small>${[t.assignee, t.dueDate?'Due '+fmt(t.dueDate):''].filter(Boolean).map(esc).join(' · ')}</small></div>
+      <div class="tm">${flag}${!done && Number.isFinite(pr) && pr>0 ? `<div class="meter" aria-label="${pr}% done"><i style="width:${Math.min(100,pr)}%"></i></div>` : ''}</div></li>`;
+  }).join('')}</ul></div>`;
+}
+
+/* ---------- History ---------- */
+function renderHistory(){
+  const el = $('p-history');
+  if (D.history === undefined){ el.innerHTML = loading(3); return; }
+  const all = list(D.history,'history'), shown = all.filter(h=>match(h.who,h.what));
+  if (!shown.length){ el.innerHTML = `<div class="card">${empty(all.length?'No matching changes':'No changes recorded yet', all.length?'Try a different search.':'Every change to this project will be listed here.', I.hist)}</div>`; return; }
+  el.innerHTML = `<div class="card"><ul class="hist">${shown.map(h=>`<li><p>${h.who?`<b>${esc(h.who)}</b> `:''}${esc(h.what)}</p><small>${esc(fmt(h.when))}${toDate(h.when)?' · '+toDate(h.when).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</small></li>`).join('')}</ul></div>`;
+}
+
+/* ---------- Quotations ---------- */
+const money = (v, cur) => (Number(v)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + (cur ? ' ' + cur : '');
+const QST = { draft:['Draft','mute'], sent:['Sent','info'], accepted:['Accepted','ok'], rejected:['Rejected','bad'] };
+function renderQuotations(){
+  const el = $('p-quotations');
+  if (D.quotations === undefined){ el.innerHTML = loading(2); return; }
+  const all = list(D.quotations,'quotations'), shown = all.filter(x=>match(x.number,x.subject,x.clientName,x.status));
+  const cur = all[0]?.currency || '';
+  const sameCur = all.every(x=>x.currency===cur);
+  const acc = all.filter(x=>x.status==='accepted');
+  const head = `<div class="ch">${S(I.quote,'i')}<h2>Quotations</h2><a class="newbtn" href="quote.html?project=${encodeURIComponent(id)}" style="margin-left:auto;color:#fff">${S('<path d="M12 5v14M5 12h14"/>')}New quotation</a></div>`;
+  el.innerHTML = (all.length ? `<div class="qsum">
+      <div class="card"><small>Quotations</small><b>${all.length}</b></div>
+      <div class="card"><small>Accepted</small><b>${acc.length}</b></div>
+      <div class="card"><small>Accepted value</small><b>${sameCur ? esc(money(acc.reduce((a,x)=>a+(Number(x.total)||0),0), cur)) : '–'}</b></div></div>` : '') +
+    `<div class="card">${head}${shown.length ? `<table class="ftab"><thead><tr><th>Quotation</th><th>Date</th><th>Total</th><th>Status</th><th><span style="position:absolute;clip-path:inset(50%)">Actions</span></th></tr></thead><tbody>
+      ${shown.map(x=>{ const st = QST[x.status] || QST.draft; return `<tr><td class="c1"><div class="nm"><span class="qic">${S(I.quote)}</span><div style="min-width:0"><b><a href="${esc(x.editUrl)}">${esc(x.number)}</a></b><small>${esc(x.subject || x.clientName || '')}</small></div></div></td>
+        <td class="mut">${esc(fmt(x.date))}</td><td class="mut num">${esc(money(x.total, x.currency))}</td><td class="mut"><span class="flag ${st[1]}">${st[0]}</span></td>
+        <td class="ac"><a class="dl" href="${esc(x.printUrl)}" target="_blank" rel="noopener" aria-label="Print ${esc(x.number)}" title="Print / PDF">${S(I.print)}</a><a class="dl" href="${esc(x.editUrl)}" aria-label="Edit ${esc(x.number)}" title="Edit">${S(I.pen)}</a>${window.APC_DEL?APC_DEL(x.deleteUrl,'quotation '+x.number):''}</td></tr>`; }).join('')}
+      </tbody></table>` : empty(all.length?'No matching quotations':'No quotations yet', all.length?'Try a different search.':'Make the first quotation for this project from the company form.', I.quote)}</div>`;
+}
+
+/* ---------- Contracts ---------- */
+const CST = { draft:['Draft','mute'], signed:['Signed','info'], active:['In progress','soon'], completed:['Completed','ok'], cancelled:['Cancelled','bad'] };
+function renderContracts(){
+  const el = $('p-contracts');
+  if (D.contracts === undefined){ el.innerHTML = loading(2); return; }
+  const all = list(D.contracts,'contracts'), shown = all.filter(x=>match(x.title,x.number,x.status));
+  el.innerHTML = `<div class="card"><div class="ch">${S(I.contract,'i')}<h2>Contracts</h2><button class="newbtn" type="button" id="addContract" style="margin-left:auto">${S('<path d="M12 5v14M5 12h14"/>')}Add contract</button></div>
+    ${shown.length ? `<table class="ftab"><thead><tr><th>Contract</th><th>Signed</th><th>Period</th><th>Value</th><th>Status</th><th><span style="position:absolute;clip-path:inset(50%)">Actions</span></th></tr></thead><tbody>
+      ${shown.map(x=>{ const st = CST[x.status] || CST.signed; return `<tr><td class="c1"><div class="nm">${x.fileType?ftype('x.'+x.fileType):`<span class="qic">${S(I.contract)}</span>`}<div style="min-width:0"><b title="${esc(x.title)}">${esc(x.title)}</b><small>${esc(x.number||'')}</small></div></div></td>
+        <td class="mut">${esc(fmt(x.signedOn))}</td><td class="mut">${esc([fmt(x.startDate),fmt(x.endDate)].filter(Boolean).join(' – '))}</td>
+        <td class="mut num">${x.value!==null&&x.value!==undefined?esc(money(x.value,x.currency)):''}</td><td class="mut"><span class="flag ${st[1]}">${st[0]}</span></td>
+        <td class="ac">${x.fileUrl?`<a class="dl" href="${esc(x.fileUrl)}" target="_blank" rel="noopener" aria-label="Open ${esc(x.title)}">${S(I.eye)}</a>`:''}${x.downloadUrl?`<a class="dl" href="${esc(x.downloadUrl)}" download aria-label="Download ${esc(x.title)}">${S(I.dl)}</a>`:''}${window.APC_DEL?APC_DEL(x.deleteUrl,x.title):''}</td></tr>`; }).join('')}
+      </tbody></table>` : empty(all.length?'No matching contracts':'No contracts yet', all.length?'Try a different search.':'Add the signed contract and its key dates.', I.contract)}</div>`;
+  $('addContract').addEventListener('click', ()=>{ const f = $('cform'); f.reset(); $('cerr').textContent=''; $('csave').disabled=false; $('cdlg').showModal(); f.elements.title.focus(); });
+}
+$('cx').addEventListener('click', ()=>$('cdlg').close());
+$('ccancel').addEventListener('click', ()=>$('cdlg').close());
+$('cform').addEventListener('submit', e=>{
+  e.preventDefault(); const f = e.currentTarget;
+  if (!f.elements.title.value.trim()){ $('cerr').textContent = 'Please enter the contract title.'; return; }
+  const file = f.elements.file.files[0];
+  if (file && file.size > 50*1048576){ $('cerr').textContent = 'The file is larger than 50 MB.'; return; }
+  $('csave').disabled = true; $('cerr').textContent = '';
+  fetch(`${base}/contracts`,{method:'POST',credentials:'same-origin',body:new FormData(f),headers:{Accept:'application/json'}})
+    .then(r=>r.json().catch(()=>({})).then(d=>r.ok?d:Promise.reject(d.error||'Could not save the contract.')))
+    .then(()=>get(`${base}/contracts`)).then(d=>{ D.contracts = d || []; $('cdlg').close(); renderTabs(); renderPanel(); toast('Contract added'); })
+    .catch(m=>{ $('cerr').textContent = typeof m==='string'?m:'Could not save the contract.'; $('csave').disabled = false; });
+});
+
+const R = { quotations:renderQuotations, contracts:renderContracts, overview:renderOverview, files:renderFiles, team:renderTeam, equipment:renderEquipment, tasks:renderTasks, history:renderHistory };
+function renderPanel(){ R[tab](); }
+function renderAll(){ renderHead(); renderTabs(); renderPanel(); }
+
+function notFound(){
+  $('acts').hidden = true;
+  $('tabs').innerHTML = ''; $('tabs').parentElement.hidden = true;
+  $('body').innerHTML = `<div class="card nf">${empty('Project not found','It may have been removed, or the link is incomplete.')}<p style="text-align:center;margin:-20px 0 24px"><a class="newbtn" style="display:inline-flex" href="projects.html">${S(I.arrow)}Back to Projects</a></p></div>`;
+}
+
+/* ---------- events ---------- */
+$('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  tab = b.dataset.k; history.replaceState(null,'','#'+tab); renderTabs(); renderPanel();
+});
+$('tabs').addEventListener('keydown', e=>{
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const i = TABS.findIndex(t=>t[0]===tab), n = (i + (e.key==='ArrowRight'?1:-1) + TABS.length) % TABS.length;
+  tab = TABS[n][0]; history.replaceState(null,'','#'+tab); renderTabs(); renderPanel(); $('tab-'+tab).focus();
+});
+$('body').addEventListener('click', e=>{
+  const g = e.target.closest('[data-go]'); if (g){ tab = g.dataset.go; history.replaceState(null,'','#'+tab); renderTabs(); renderPanel(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const f = e.target.closest('[data-folder]'); if (f){ folder = f.dataset.folder; renderFiles(); }
+});
+q.addEventListener('input', ()=>{ if (tab==='overview' && term()){ tab='files'; history.replaceState(null,'','#files'); renderTabs(); } renderPanel(); });
+$('upBtn').addEventListener('click', ()=>$('fpick').click());
+$('fpick').addEventListener('change', e=>{ upload([...e.target.files]); e.target.value=''; });
+
+/* ---------- file upload ---------- */
+const OK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#19a85a"/><path d="m7 12.5 3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+function toast(msg){ const t=$('toast'); t.innerHTML=OK+esc(msg); t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),3000); }
+function log(msg, bad){ const l = $('uplog'); if (l){ l.textContent = msg; l.classList.toggle('bad', !!bad); } else if (bad) alert(msg); }
+function upload(files){
+  if (!files.length || !id) return;
+  const bad = files.filter(f => !ACCEPT.test(f.name) || f.size > MAX_MB*1048576);
+  const good = files.filter(f => !bad.includes(f));
+  if (tab !== 'files'){ tab = 'files'; history.replaceState(null,'','#files'); renderTabs(); renderPanel(); }
+  if (!good.length){ log(`Not added: ${bad.map(f=>f.name).join(', ')}. Use Word, PDF, Excel, images or DWG up to ${MAX_MB} MB.`, true); return; }
+  const fd = new FormData(); good.forEach(f=>fd.append('files', f)); if (folder!=='all') fd.append('folderId', folder);
+  log(`Uploading ${good.length} file${good.length>1?'s':''}…`);
+  fetch(`${base}/files`,{method:'POST',credentials:'same-origin',body:fd,headers:{Accept:'application/json'}})
+    .then(r => r.ok ? null : Promise.reject(r.status))
+    .then(()=>get(`${base}/files`)).then(d=>{ D.files = d || {folders:[],files:[]}; renderTabs(); renderPanel();
+      log(bad.length ? `Not added: ${bad.map(f=>f.name).join(', ')}` : '', !!bad.length);
+      toast(`${good.length} file${good.length>1?'s':''} uploaded`); })
+    .catch(()=>log('Could not upload the files. Please try again.', true));
+}
+
+/* ---------- load ---------- */
+const get = url => fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+get(API.me).then(me=>{
+  const name = me?.name || '';
+  $('uname').textContent = name; $('urole').textContent = me?.role || '';
+  $('av').textContent = initials(name);
+  const n = Number(me?.unreadNotifications)||0, u = $('unread');
+  u.hidden = !n; u.textContent = n > 99 ? '99+' : n;
+}).catch(()=>{});
+
+renderAll();
+if (!id){ D.project = null; renderHead(); notFound(); }
+else {
+  get(base).then(p=>{ D.project = p && typeof p==='object' ? p : null; })
+    .catch(()=>{ D.project = null; })
+    .finally(()=>{ if (!D.project){ renderHead(); notFound(); return; } renderAll(); });
+  [['files',{folders:[],files:[]}],['team',[]],['equipment',[]],['tasks',[]],['quotations',[]],['contracts',[]],['history',[]]].forEach(([k,fb])=>
+    get(`${base}/${k}`).then(d=>{ D[k] = d ?? fb; }).catch(()=>{ D[k] = fb; })
+      .finally(()=>{ if (D.project !== null) renderAll(); }));
+}
+}
+</script>
+<script src="quick-search.js" defer></script>
+</body>
+</html>
