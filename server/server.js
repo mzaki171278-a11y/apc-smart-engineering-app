@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS quotations(id INTEGER PRIMARY KEY, projectId INTEGER 
   items TEXT, terms TEXT, notes TEXT, status TEXT DEFAULT 'draft', preparedBy TEXT, createdAt TEXT, updatedAt TEXT);
 CREATE TABLE IF NOT EXISTS contracts(id INTEGER PRIMARY KEY, projectId INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE, number TEXT,
   title TEXT, signedOn TEXT, startDate TEXT, endDate TEXT, value REAL, currency TEXT, status TEXT, stored TEXT, createdAt TEXT);
+CREATE TABLE IF NOT EXISTS quotation_files(id INTEGER PRIMARY KEY, quotationId INTEGER NOT NULL REFERENCES quotations(id) ON DELETE CASCADE,
+  name TEXT, stored TEXT, size INTEGER, uploadedBy TEXT, createdAt TEXT);
 `);
 
 const now = () => new Date().toISOString();
@@ -586,7 +588,8 @@ route('PUT', '/api/projects/:id', async (req, u, id) => {
 });
 route('DELETE', '/api/projects/:id', (req, u, id) => {
   const p = need(one('SELECT * FROM projects WHERE id=?', id), 'Project');
-  const stored = [p.image, ...all('SELECT stored FROM files WHERE projectId=?', id).map(f => f.stored), ...all('SELECT stored FROM contracts WHERE projectId=?', id).map(f => f.stored)];
+  const stored = [p.image, ...all('SELECT stored FROM files WHERE projectId=?', id).map(f => f.stored), ...all('SELECT stored FROM contracts WHERE projectId=?', id).map(f => f.stored),
+    ...all('SELECT f.stored FROM quotation_files f JOIN quotations q ON q.id=f.quotationId WHERE q.projectId=?', id).map(f => f.stored)];
   run('DELETE FROM projects WHERE id=?', id); stored.forEach(removeStored); return { ok: true };
 });
 route('POST', '/api/projects/:id/image', async (req, u, id) => {
@@ -649,6 +652,7 @@ function quoteOut(q) {
   return { id: q.id, projectId: q.projectId, number: q.number, date: q.date, validUntil: q.validUntil, clientName: q.clientName, clientContact: q.clientContact,
     clientAddress: q.clientAddress, subject: q.subject, currency: q.currency, vat: q.vat, terms: q.terms, notes: q.notes, status: q.status || 'draft',
     preparedBy: q.preparedBy, createdAt: q.createdAt, updatedAt: q.updatedAt, ...t,
+    fileCount: one('SELECT count(*) n FROM quotation_files WHERE quotationId=?', q.id).n,
     editUrl: `quote.html?id=${q.id}`, printUrl: `quote-print.html?id=${q.id}`, deleteUrl: `/api/quotations/${q.id}` };
 }
 function nextQuoteNumber() {
@@ -685,14 +689,27 @@ route('POST', '/api/projects/:id/quotations', async (req, u, id) => { need(one('
   logHistory(id, `Created quotation ${o.number}`); return quoteOut(one('SELECT * FROM quotations WHERE id=?', qid)); });
 route('GET', '/api/quotations/:id', (req, u, id) => { const q = need(one('SELECT * FROM quotations WHERE id=?', id), 'Quotation');
   const p = one('SELECT name, reference FROM projects WHERE id=?', q.projectId) || {};
-  return { ...quoteOut(q), projectName: p.name, projectReference: p.reference, company: company() }; });
+  return { ...quoteOut(q), projectName: p.name, projectReference: p.reference, company: company(), files: quoteFiles(id) }; });
 route('PUT', '/api/quotations/:id', async (req, u, id) => { const old = need(one('SELECT * FROM quotations WHERE id=?', id), 'Quotation'); const o = quoteValues(await readJson(req), old);
   if (o.number !== old.number && one('SELECT 1 FROM quotations WHERE number=? AND id<>?', o.number, id)) bad('Another quotation already has this number.');
   run(`UPDATE quotations SET ${Q_FIELDS.map(k => k + '=?')}, updatedAt=? WHERE id=?`, ...Q_FIELDS.map(k => o[k]), now(), id);
   logHistory(old.projectId, o.status !== old.status ? `Quotation ${o.number} marked ${o.status}` : `Updated quotation ${o.number}`);
   return quoteOut(one('SELECT * FROM quotations WHERE id=?', id)); });
 route('DELETE', '/api/quotations/:id', (req, u, id) => { const q = need(one('SELECT * FROM quotations WHERE id=?', id), 'Quotation');
-  run('DELETE FROM quotations WHERE id=?', id); logHistory(q.projectId, `Deleted quotation ${q.number}`); return { ok: true }; });
+  const stored = all('SELECT stored FROM quotation_files WHERE quotationId=?', id).map(f => f.stored);
+  run('DELETE FROM quotations WHERE id=?', id); stored.forEach(removeStored); logHistory(q.projectId, `Deleted quotation ${q.number}`); return { ok: true }; });
+
+/* files attached to a quotation: the client's request, a BOQ, a signed copy ... */
+const QFILE_EXT = [...DOC_EXT, ...IMG_EXT, 'csv', 'dwg'];
+const quoteFiles = qid => all('SELECT * FROM quotation_files WHERE quotationId=? ORDER BY id', qid).map(f => ({ id: f.id, name: f.name, size: f.size,
+  type: extOf(f.stored), uploadedBy: f.uploadedBy, createdAt: f.createdAt, url: fileUrl(f.stored), downloadUrl: dlUrl(f.stored), deleteUrl: `/api/quotation-files/${f.id}` }));
+route('POST', '/api/quotations/:id/files', async (req, u, id) => { const q = need(one('SELECT * FROM quotations WHERE id=?', id), 'Quotation'); const f = await readForm(req);
+  const file = f.get('file'); const s = await saveUpload(file, QFILE_EXT, 50);
+  run('INSERT INTO quotation_files(quotationId,name,stored,size,uploadedBy,createdAt) VALUES(?,?,?,?,?,?)', id, path.basename(s), s, file.size, userName() || null, now());
+  logHistory(q.projectId, `Attached ${path.basename(s)} to quotation ${q.number}`); return quoteFiles(id); });
+route('DELETE', '/api/quotation-files/:id', (req, u, id) => { const f = need(one('SELECT * FROM quotation_files WHERE id=?', id), 'File');
+  const q = one('SELECT projectId, number FROM quotations WHERE id=?', f.quotationId);
+  run('DELETE FROM quotation_files WHERE id=?', id); removeStored(f.stored); if (q) logHistory(q.projectId, `Removed ${f.name} from quotation ${q.number}`); return { ok: true }; });
 
 /* contracts: the signed document and its key facts */
 const contractOut = c => ({ id: c.id, number: c.number, title: c.title, signedOn: c.signedOn, startDate: c.startDate, endDate: c.endDate, value: c.value,

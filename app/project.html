@@ -402,6 +402,9 @@ dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
 .qsum small{display:block;color:var(--ink2);font-size:13px;font-weight:600}
 .qsum b{display:block;margin-top:2px;color:var(--navy);font-size:22px}
 .ch .newbtn{height:40px;padding:0 16px;font-size:14px}
+.ch .newbtn+.newbtn{margin-left:8px}
+.clip{display:inline-flex;align-items:center;gap:3px;color:var(--blue2);font-weight:600}
+.clip svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;display:inline-block}
 .ftab td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .qic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#e1ecfd}
 .qic svg{width:18px;height:18px;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -411,7 +414,7 @@ dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
 .cgrid .w2{grid-column:1/-1}
 .cgrid input,.cgrid select{height:44px;border-radius:11px;border:1px solid #cfdcf2;background:#f7faff;padding:0 12px;font:15px var(--font);color:var(--ink);width:100%}
 .cgrid input[type=file]{padding:9px 10px;height:auto}
-@media (max-width:600px){.qsum{grid-template-columns:minmax(0,1fr)}.cgrid{grid-template-columns:minmax(0,1fr)}.ch .newbtn{height:36px;padding:0 12px;font-size:13px;gap:6px}.ch .newbtn svg{width:16px;height:16px}.ch h2{flex:none}}
+@media (max-width:600px){.qsum{grid-template-columns:minmax(0,1fr)}.cgrid{grid-template-columns:minmax(0,1fr)}.ch .newbtn{height:36px;padding:0 12px;font-size:13px;gap:6px}.ch .newbtn svg{width:16px;height:16px}.ch h2{flex:none}.ch .newbtn .hm{display:none}.ch .newbtn{white-space:nowrap;flex:none;width:auto}}
 .sk-row{height:72px;border-radius:var(--r);background:linear-gradient(90deg,#e4edfb,#f6f9ff,#e4edfb);background-size:200% 100%;animation:sk 1.2s linear infinite}
 
 @media (max-width:1180px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -792,13 +795,13 @@ function renderQuotations(){
   const cur = all[0]?.currency || '';
   const sameCur = all.every(x=>x.currency===cur);
   const acc = all.filter(x=>x.status==='accepted');
-  const head = `<div class="ch">${S(I.quote,'i')}<h2>Quotations</h2><a class="newbtn" href="quote.html?project=${encodeURIComponent(id)}" style="margin-left:auto;color:#fff">${S('<path d="M12 5v14M5 12h14"/>')}New quotation</a></div>`;
+  const head = `<div class="ch">${S(I.quote,'i')}<h2>Quotations</h2><a class="newbtn ghost" href="quote.html?project=${encodeURIComponent(id)}&upload=1" style="margin-left:auto" title="Start a quotation from the client's files (Excel items are copied into the table)">${S('<path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/>')}<span class="hm">Upload files</span></a><a class="newbtn" href="quote.html?project=${encodeURIComponent(id)}" style="color:#fff">${S('<path d="M12 5v14M5 12h14"/>')}New<span class="hm"> quotation</span></a></div>`;
   el.innerHTML = (all.length ? `<div class="qsum">
       <div class="card"><small>Quotations</small><b>${all.length}</b></div>
       <div class="card"><small>Accepted</small><b>${acc.length}</b></div>
       <div class="card"><small>Accepted value</small><b>${sameCur ? esc(money(acc.reduce((a,x)=>a+(Number(x.total)||0),0), cur)) : '–'}</b></div></div>` : '') +
     `<div class="card">${head}${shown.length ? `<table class="ftab"><thead><tr><th>Quotation</th><th>Date</th><th>Total</th><th>Status</th><th><span style="position:absolute;clip-path:inset(50%)">Actions</span></th></tr></thead><tbody>
-      ${shown.map(x=>{ const st = QST[x.status] || QST.draft; return `<tr><td class="c1"><div class="nm"><span class="qic">${S(I.quote)}</span><div style="min-width:0"><b><a href="${esc(x.editUrl)}">${esc(x.number)}</a></b><small>${esc(x.subject || x.clientName || '')}</small></div></div></td>
+      ${shown.map(x=>{ const st = QST[x.status] || QST.draft; return `<tr><td class="c1"><div class="nm"><span class="qic">${S(I.quote)}</span><div style="min-width:0"><b><a href="${esc(x.editUrl)}">${esc(x.number)}</a></b><small>${esc(x.subject || x.clientName || '')}${x.fileCount?` · <span class="clip" title="${x.fileCount} attached file${x.fileCount>1?'s':''}">${S('<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>')}${x.fileCount}</span>`:''}</small></div></div></td>
         <td class="mut">${esc(fmt(x.date))}</td><td class="mut num">${esc(money(x.total, x.currency))}</td><td class="mut"><span class="flag ${st[1]}">${st[0]}</span></td>
         <td class="ac"><a class="dl" href="${esc(x.printUrl)}" target="_blank" rel="noopener" aria-label="Print ${esc(x.number)}" title="Print / PDF">${S(I.print)}</a><a class="dl" href="${esc(x.editUrl)}" aria-label="Edit ${esc(x.number)}" title="Edit">${S(I.pen)}</a>${window.APC_DEL?APC_DEL(x.deleteUrl,'quotation '+x.number):''}</td></tr>`; }).join('')}
       </tbody></table>` : empty(all.length?'No matching quotations':'No quotations yet', all.length?'Try a different search.':'Make the first quotation for this project from the company form.', I.quote)}</div>`;

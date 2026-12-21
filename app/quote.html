@@ -526,6 +526,32 @@ dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
 /* ---------- quotation ---------- */
 .g-items .rh,.g-items .rr{grid-template-columns:34px minmax(0,3fr) 100px 100px 140px 140px 38px}
 .g-items .no{color:var(--ink2);font-weight:600;text-align:center}
+.ch .tools{margin-left:auto;display:flex;align-items:center;gap:4px}
+.ch .tools .lnk{margin-left:0}
+.ch label.lnk{display:flex;align-items:center;gap:6px;color:var(--blue2);font-weight:600;font-size:14px;min-height:40px;padding:0 8px;border-radius:10px;cursor:pointer;white-space:nowrap;position:relative}
+.ch label.lnk:hover{background:#eef4ff}
+.ch label.lnk input{position:absolute;width:1px;height:1px;opacity:0}
+.ch label.lnk:focus-within{outline:3px solid #7fb3ff}
+.ch .lnk svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.att{padding:4px 20px 18px;display:grid;gap:12px}
+.att .drop.small{min-height:96px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.att .drop svg{width:34px;height:34px;margin:0 auto 4px}
+.att .drop small{display:block;font-size:12.5px}
+.att.flash .drop{animation:fl 1.2s ease 2}
+@keyframes fl{50%{border-color:#1a5fd6;background:#dceaff}}
+.flist{list-style:none;margin:0;padding:0}
+.flist li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.flist .ft{width:42px;height:42px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;background:#5b7fbf;text-transform:uppercase}
+.flist .ft.pdf{background:#d8232a}.flist .ft.xlsx,.flist .ft.xls,.flist .ft.csv{background:#1d7a45}.flist .ft.docx,.flist .ft.doc{background:#1a5fd6}.flist .ft.dwg{background:#a35a00}
+.flist .nm{flex:1;min-width:0}
+.flist .nm b{display:block;color:var(--navy);font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist .nm small{color:var(--ink2);font-size:12.5px}
+.flist .nm small.wait{color:#a35a00;font-weight:600}
+.flist .acts2{display:flex;gap:6px;flex:none}
+.flist .ib{width:38px;height:38px;border:0;border-radius:10px;background:#eef4ff;display:grid;place-items:center;cursor:pointer}
+.flist .ib svg{width:17px;height:17px;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flist .ib.rd{background:#fdeceb}.flist .ib.rd svg{stroke:#d8232a}
+@media (max-width:600px){.ch .tools label.lnk span{display:none}}
 .g-items .amt{font-weight:600;color:var(--navy);text-align:right;font-variant-numeric:tabular-nums}
 .g-items .rh .r{text-align:right}
 .g-items textarea{min-height:42px;height:42px;padding:10px;resize:vertical;width:100%;border-radius:12px;border:1px solid var(--line);background:#f7faff;font:15px var(--font);color:var(--ink)}
@@ -620,7 +646,11 @@ const I = {
   client:'<path d="M4 21V5l8-3v19M12 21h8V9l-8-3M8 8h1M8 12h1M8 16h1M15 12h2M15 16h2"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   terms:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>'
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  clip:'<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/>',
+  imp:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/>',
+  up:'<path d="M12 16V4M7 9l5-5 5 5M4 17v3h16v-3"/>', dl:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
 };
 const P = new URLSearchParams(location.search);
 const qid = /^\d+$/.test(P.get('id')||'') ? P.get('id') : null;
@@ -647,6 +677,54 @@ function itemRow(it, i){
     <div class="cell amt" data-amt>${money(num(it.qty)*num(it.unitPrice))}</div>
     <button type="button" class="rm" data-rm aria-label="Remove item ${i+1}">${S(I.x)}</button></div>`;
 }
+const ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.jpg,.jpeg,.png,.webp,.dwg';
+const OK_EXT = ACCEPT.replace(/\./g,'').split(',');
+const extOf = n => (String(n).match(/\.([a-z0-9]+)$/i)?.[1] || '').toLowerCase();
+const size = b => b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+let pending = [];   // files chosen before a new quotation is saved
+function renderFiles(){
+  const saved = (Q.files||[]).map(f => `<li><span class="ft ${esc(f.type)}">${esc(f.type||'file')}</span><span class="nm"><b>${esc(f.name)}</b><small>${size(f.size||0)}${f.uploadedBy?' · '+esc(f.uploadedBy):''}${f.createdAt?' · '+esc(String(f.createdAt).slice(0,10)):''}</small></span>
+    <span class="acts2"><a class="ib" href="${esc(f.url)}" target="_blank" rel="noopener" title="Open" aria-label="Open ${esc(f.name)}">${S('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</a><a class="ib" href="${esc(f.downloadUrl)}" title="Download" aria-label="Download ${esc(f.name)}">${S(I.dl)}</a>
+    <button type="button" class="ib rd" data-fdel="${f.id}" title="Delete" aria-label="Delete ${esc(f.name)}">${S(I.trash)}</button></span></li>`);
+  const wait = pending.map((f,i) => `<li><span class="ft ${esc(extOf(f.name))}">${esc(extOf(f.name)||'file')}</span><span class="nm"><b>${esc(f.name)}</b><small class="wait">${size(f.size)} · attached when you save</small></span>
+    <span class="acts2"><button type="button" class="ib rd" data-pdel="${i}" title="Remove" aria-label="Remove ${esc(f.name)}">${S(I.x)}</button></span></li>`);
+  $('flist').innerHTML = saved.concat(wait).join('');
+}
+function upload(id, file){
+  const fd = new FormData(); fd.append('file', file);
+  return fetch(`/api/quotations/${id}/files`, { method:'POST', credentials:'same-origin', headers:{ Accept:'application/json' }, body: fd })
+    .then(r => r.json().catch(()=>({})).then(d => r.ok ? d : Promise.reject(d.error || `Could not upload ${file.name}.`)));
+}
+/* put imported items into the table: empty rows are replaced, filled rows are kept */
+function addItems(list){
+  document.querySelectorAll('#items .rr').forEach(r => { const o = {}; r.querySelectorAll('[data-k]').forEach(el => o[el.dataset.k] = el.value.trim());
+    if (!o.description && !num(o.unitPrice)) r.remove(); });
+  $('noitems')?.remove();
+  let n = document.querySelectorAll('#items .rr').length;
+  $('items').insertAdjacentHTML('beforeend', list.map(it => itemRow(it, n++)).join(''));
+  renum(); totals(); dirty = true;
+}
+async function readItems_(file, ask){
+  if (!APC_IMPORT.canRead(file.name)) { if (!ask) APC_TOAST(await APC_IMPORT.items(file).catch(m => m)); return; }
+  let res; try { res = await APC_IMPORT.items(file); } catch (m) { if (!ask) APC_TOAST(typeof m === 'string' ? m : `Could not read ${file.name}.`); return; }
+  if (!res.items.length) { if (!ask) APC_TOAST(`No priced items were found in ${file.name}. The table needs columns such as Description, Qty and Unit price.`); return; }
+  const n = res.items.length;
+  if (ask && !await APC_ASK(`Copy ${n} item${n>1?'s':''} into the table?`, `${n} item${n>1?'s were':' was'} found in “${file.name}”${res.sheet&&res.sheet!=='CSV'?' ('+res.sheet+')':''}. Check the prices after they are copied.`, 'Copy items')) return;
+  addItems(res.items); APC_TOAST(`${n} item${n>1?'s':''} added from ${file.name}`);
+  document.querySelector('#items .rr:last-child')?.scrollIntoView({ block:'center', behavior:'smooth' });
+}
+async function addFiles(files){
+  for (const f of files){
+    const e = extOf(f.name);
+    if (!OK_EXT.includes(e)) { APC_TOAST(`${f.name}: this type of file is not accepted.`); continue; }
+    if (f.size > 50*1048576) { APC_TOAST(`${f.name} is larger than 50 MB.`); continue; }
+    if (qid) {
+      try { Q.files = await upload(qid, f); renderFiles(); APC_TOAST(`${f.name} attached`); } catch (m) { APC_TOAST(typeof m === 'string' ? m : `Could not upload ${f.name}.`); continue; }
+    } else { pending.push(f); renderFiles(); dirty = true; }
+    if (APC_IMPORT.canRead(f.name)) await readItems_(f, true);
+  }
+}
+
 function render(){
   const items = Q.items.length ? Q.items : [];
   $('body').innerHTML =
@@ -658,9 +736,20 @@ function render(){
     card(I.list, 'Items', `<div class="rows g-items"><div class="rh"><span>#</span><span>Description</span><span>Unit</span><span class="r">Qty</span><span class="r">Unit price</span><span class="r">Amount</span><span></span></div>
       <div id="items">${items.map(itemRow).join('') || '<p class="none" id="noitems">No items yet. Add the first item.</p>'}</div></div>
       <div class="qtot"><div class="adj">${fld('currency','Currency',Q.currency,'select','',CURRENCIES.map(c=>[c,c]))}${fld('discount','Discount',Q.discount||0,'number')}${fld('vat','VAT %',Q.vat??0,'number')}</div>
-        <dl id="tot"></dl></div>`, `<button type="button" class="lnk" id="addItem">${S(I.plus)}Add item</button>`) +
+        <dl id="tot"></dl></div>`, `<div class="tools"><label class="lnk" title="Read the items from an Excel, Word or CSV file">${S(I.imp)}<span>Import from file</span><input type="file" id="impFile" accept=".xlsx,.xlsm,.docx,.csv"></label><button type="button" class="lnk" id="addItem">${S(I.plus)}Add item</button></div>`) +
+    card(I.clip, 'Attachments', `<div class="att" id="att"><label class="drop small" id="drop">${S(I.up)}<b>Drop files here or choose files</b>
+      <small>The client's request, BOQ, price schedule, signed copy … (PDF, Excel, Word, CSV, images, DWG · up to 50 MB)</small>
+      <small>Items in an Excel, Word or CSV file can be copied into the table.</small>
+      <input type="file" id="attFile" multiple accept="${ACCEPT}"></label><ul class="flist" id="flist"></ul></div>`) +
     card(I.terms, 'Terms and notes', `<div class="fgrid">${fld('terms','Terms and conditions (one per line)',Q.terms||'','textarea','w3')}${fld('notes','Notes',Q.notes||'','textarea','w3')}</div>`);
-  totals();
+  totals(); renderFiles();
+  const drop = $('drop');
+  ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+  drop.addEventListener('drop', e => { e.preventDefault(); addFiles([...e.dataTransfer.files]); });
+  $('attFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+  $('impFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) readItems_(f, false); });
+  if (P.get('upload') === '1') { const a = $('att'); a.closest('.card').scrollIntoView({ block:'center' }); a.classList.add('flash'); }
 }
 function readItems(){
   return [...document.querySelectorAll('#items .rr')].map(r => { const o = {}; r.querySelectorAll('[data-k]').forEach(el => o[el.dataset.k] = el.value); return o; });
@@ -677,13 +766,21 @@ function totals(){
 function renum(){ document.querySelectorAll('#items .rr').forEach((r,i)=>{ r.dataset.i = i; r.querySelector('.no').textContent = i+1; }); }
 
 /* ---------- events ---------- */
-$('body').addEventListener('input', e => { dirty = true; if (e.target.closest('#items') || ['f_discount','f_vat','f_currency'].includes(e.target.id)) totals(); });
-$('body').addEventListener('change', e => { dirty = true; if (e.target.id==='f_currency') totals(); });
+$('body').addEventListener('input', e => { if (e.target.type === 'file') return; dirty = true; if (e.target.closest('#items') || ['f_discount','f_vat','f_currency'].includes(e.target.id)) totals(); });
+$('body').addEventListener('change', e => { if (e.target.type === 'file') return; dirty = true; if (e.target.id==='f_currency') totals(); });
 $('body').addEventListener('click', e => {
   if (e.target.closest('#addItem')){
     $('noitems')?.remove(); const n = document.querySelectorAll('#items .rr').length;
     $('items').insertAdjacentHTML('beforeend', itemRow({ description:'', unit:'', qty:1, unitPrice:'' }, n)); $('d'+n).focus(); totals(); dirty = true; return;
   }
+  const pd = e.target.closest('[data-pdel]'); if (pd){ pending.splice(+pd.dataset.pdel, 1); renderFiles(); return; }
+  const fd = e.target.closest('[data-fdel]');
+  if (fd){ const f = (Q.files||[]).find(x => String(x.id) === fd.dataset.fdel); if (!f) return;
+    APC_ASK(`Delete ${f.name}?`, 'The file will be removed from this quotation for everyone.', 'Delete').then(ok => { if (!ok) return;
+      fetch(f.deleteUrl, { method:'DELETE', credentials:'same-origin', headers:{ Accept:'application/json' } })
+        .then(r => { if (!r.ok) throw 0; Q.files = Q.files.filter(x => x !== f); renderFiles(); APC_TOAST(`${f.name} deleted`); })
+        .catch(() => APC_TOAST('Could not delete. Please try again.')); });
+    return; }
   const rm = e.target.closest('[data-rm]'); if (rm){ rm.closest('.rr').remove(); renum(); totals(); dirty = true;
     if (!document.querySelector('#items .rr')) $('items').innerHTML = '<p class="none" id="noitems">No items yet. Add the first item.</p>'; }
 });
@@ -706,7 +803,10 @@ $('ef').addEventListener('submit', e => {
   fetch(qid ? `/api/quotations/${qid}` : `/api/projects/${pid}/quotations`, { method: qid ? 'PUT' : 'POST', credentials:'same-origin',
     headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body: JSON.stringify(body) })
     .then(r => r.json().catch(()=>({})).then(d => r.ok ? d : Promise.reject(d.error || 'Could not save. Please try again.')))
-    .then(d => { dirty = false; sessionStorage.setItem('apc-toast', `Quotation ${d.number} saved`);
+    .then(async d => {
+      let failed = [];
+      if (!qid) for (const f of pending) { $('saveBtn').lastChild.textContent = `Uploading ${f.name}…`; await upload(d.id, f).catch(() => failed.push(f.name)); }
+      dirty = false; sessionStorage.setItem('apc-toast', failed.length ? `Quotation ${d.number} saved, but ${failed.join(', ')} could not be attached` : `Quotation ${d.number} saved`);
       if (qid) location.reload(); else location.replace(`quote.html?id=${d.id}`); })
     .catch(m => { busy(false); $('ferr').textContent = typeof m === 'string' ? m : 'Could not save. Please try again.'; });
 });
@@ -735,6 +835,7 @@ get('/api/me').then(me=>{ $('uname').textContent = me?.name || ''; $('urole').te
   .catch(() => fail(qid ? 'Quotation not found' : 'Open a project first, then make a quotation from its Quotations tab'));
 }
 </script>
+<script src="import-items.js"></script>
 <script src="quick-search.js" defer></script>
 </body>
 </html>
