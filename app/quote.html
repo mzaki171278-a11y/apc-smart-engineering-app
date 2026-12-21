@@ -736,10 +736,10 @@ function render(){
     card(I.list, 'Items', `<div class="rows g-items"><div class="rh"><span>#</span><span>Description</span><span>Unit</span><span class="r">Qty</span><span class="r">Unit price</span><span class="r">Amount</span><span></span></div>
       <div id="items">${items.map(itemRow).join('') || '<p class="none" id="noitems">No items yet. Add the first item.</p>'}</div></div>
       <div class="qtot"><div class="adj">${fld('currency','Currency',Q.currency,'select','',CURRENCIES.map(c=>[c,c]))}${fld('discount','Discount',Q.discount||0,'number')}${fld('vat','VAT %',Q.vat??0,'number')}</div>
-        <dl id="tot"></dl></div>`, `<div class="tools"><label class="lnk" title="Read the items from an Excel, Word or CSV file">${S(I.imp)}<span>Import from file</span><input type="file" id="impFile" accept=".xlsx,.xlsm,.docx,.csv"></label><button type="button" class="lnk" id="addItem">${S(I.plus)}Add item</button></div>`) +
+        <dl id="tot"></dl></div>`, `<div class="tools"><label class="lnk" title="Read the items from an Excel, Word, PDF or CSV file">${S(I.imp)}<span>Import from file</span><input type="file" id="impFile" accept=".xlsx,.xlsm,.docx,.csv,.pdf"></label><button type="button" class="lnk" id="addItem">${S(I.plus)}Add item</button></div>`) +
     card(I.clip, 'Attachments', `<div class="att" id="att"><label class="drop small" id="drop">${S(I.up)}<b>Drop files here or choose files</b>
       <small>The client's request, BOQ, price schedule, signed copy … (PDF, Excel, Word, CSV, images, DWG · up to 50 MB)</small>
-      <small>Items in an Excel, Word or CSV file can be copied into the table.</small>
+      <small>Items in an Excel, Word, PDF or CSV file can be copied into the table.</small>
       <input type="file" id="attFile" multiple accept="${ACCEPT}"></label><ul class="flist" id="flist"></ul></div>`) +
     card(I.terms, 'Terms and notes', `<div class="fgrid">${fld('terms','Terms and conditions (one per line)',Q.terms||'','textarea','w3')}${fld('notes','Notes',Q.notes||'','textarea','w3')}</div>`);
   totals(); renderFiles();
