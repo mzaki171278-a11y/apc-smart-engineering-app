@@ -260,6 +260,10 @@ dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
 .drop b{display:block;color:var(--navy);font-size:15px}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .hint{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.fld select{height:44px;border-radius:12px;border:1px solid var(--line);background:#f7faff;padding:0 10px;font:16px var(--font);color:var(--ink);width:100%}
+.pnote{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e5;color:#8a5a00;font-size:13.5px;font-weight:600}
+.pnote:empty{display:none}
+.prjs li .dl.del{flex:none}
 .err{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--red)}
 .err:empty{display:none}
 .df{display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px}
@@ -561,6 +565,22 @@ dialog::backdrop{background:rgba(6,22,60,.55);backdrop-filter:blur(3px)}
     <div class="df"><button type="button" class="sec" id="dlgC">Cancel</button><button type="submit" class="pri" id="dlgS" disabled>Save</button></div>
   </form>
 </dialog>
+<dialog id="pdlg" aria-labelledby="pdlgT">
+  <form method="dialog" id="pdlgF">
+    <div class="dh"><div><h2 id="pdlgT">Add to project</h2><p id="pdlgN"></p></div>
+      <button class="x" type="button" id="pdlgX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="db">
+      <div class="fld" style="margin-top:0"><label for="pSel">Project</label><select id="pSel" required><option value="">Loading projects…</option></select></div>
+      <div class="row2">
+        <div class="fld"><label for="pFrom">On site from</label><input id="pFrom" type="date" required></div>
+        <div class="fld"><label for="pTo">Back on <small>(empty = still on site)</small></label><input id="pTo" type="date"></div>
+      </div>
+      <p class="pnote" id="pNote"></p>
+      <p class="err" id="pErr" role="alert"></p>
+    </div>
+    <div class="df"><button type="button" class="sec" id="pdlgC">Cancel</button><button type="submit" class="pri" id="pdlgS" disabled>Add to project</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
@@ -708,11 +728,11 @@ function renderBody(){
 
   const ps = list(D.projects,'projects').filter(p=>match(p.reference,p.name)).sort((a,b)=>(!a.to?-1:0)-(!b.to?-1:0) || (toDate(b.from)||0)-(toDate(a.from)||0));
   const prjList = D.projects === undefined ? '<div class="cempty"><div class="skel"></div></div>'
-    : ps.length ? `<ul class="prjs">${ps.map(p=>{ const now = !p.to || daysTo(p.to) >= 0;
+    : ps.length ? `<ul class="prjs">${ps.map(p=>{ const now = p === ps.find(x => (!x.to || daysTo(x.to) >= 0) && (!x.from || daysTo(x.from) <= 0));
         const inner = `<span class="ic">${S(I.prj)}</span><div class="nm"><b>${esc(p.reference ? p.reference + ' · ' : '')}${esc(p.name)}</b>
           <small>${esc([fmt(p.from), p.to ? fmt(p.to) : (p.from ? 'now' : '')].filter(Boolean).join(' → '))}</small></div>${now?'<span class="flag info">On site</span>':''}`;
-        return `<li>${p.url || p.id != null ? `<a style="display:contents" href="${esc(p.url || 'project.html?id=' + encodeURIComponent(p.id))}">${inner}</a>` : inner}</li>`; }).join('')}</ul>`
-    : empty(term()?'No matching projects':'Not used on a project yet', '', I.prj);
+        return `<li>${p.url || p.id != null ? `<a style="display:contents" href="${esc(p.url || 'project.html?id=' + encodeURIComponent(p.id))}">${inner}</a>` : inner}${window.APC_DEL ? APC_DEL(p.deleteUrl, `${D.eq?.name || 'this instrument'} from ${p.name}`) : ''}</li>`; }).join('')}</ul>`
+    : empty(term()?'No matching projects':'Not used on a project yet', term()?'':'Choose the project this instrument goes to.', I.prj) + (term()?'':`<p style="text-align:center;margin:-8px 0 20px"><button class="newbtn" type="button" data-addprj style="display:inline-flex;margin:0">${S('<path d="M12 5v14M5 12h14"/>')}Add to project</button></p>`);
 
   el.innerHTML = `${st.cls==='bad'||st.cls==='soon' ? `<div class="alertb ${st.cls}" role="status">${S(I.warn)}<p>${esc(st.title)}<small>${esc(st.sub)} This is a reminder only.</small></p><button type="button" data-open="cert">Add new certificate</button></div>` : ''}
   <div class="two panel">
@@ -727,7 +747,7 @@ function renderBody(){
         ${certList}</article>
     </div>
     <div class="stack">
-      <article class="card">${head(I.prj,'Used in projects')}${prjList}</article>
+      <article class="card">${head(I.prj,'Used in projects', `<button class="lnk" type="button" data-addprj>+ Add to project</button>`)}${prjList}</article>
       <article class="card">${head(I.doc,'Documents', `<button class="lnk" type="button" data-open="doc">Upload</button>`)}${docList}</article>
     </div>
   </div>`;
@@ -788,6 +808,39 @@ $('dlgF').addEventListener('submit', ev=>{
              : Promise.all([get(`${base}/${c.path}`).then(x=>{ D[c.path] = x; }).catch(()=>{}), m==='cert' ? get(base).then(x=>{ D.eq = x || D.eq; }).catch(()=>{}) : null]))
     .then(()=>{ dlg.close(); renderAll(); toast(c.ok); })
     .catch(()=>{ err.textContent = 'Could not save. Please try again.'; save.textContent = label; check(); });
+});
+
+/* ---------- dialog: add to project ---------- */
+const pdlg = $('pdlg'), pSel = $('pSel'), pS = $('pdlgS');
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function pCheck(){
+  pS.disabled = !pSel.value || !$('pFrom').value; $('pErr').textContent = '';
+  const cur = list(D.projects,'projects').find(p => !p.to && String(p.id) !== pSel.value);
+  $('pNote').textContent = cur && pSel.value ? `Now on site at ${cur.name}. It will be marked as back from there on the start date.` : '';
+}
+async function openPrj(){
+  if (!D.eq) return; $('pdlgN').textContent = D.eq.name || ''; $('pFrom').value = today(); $('pTo').value = ''; $('pErr').textContent = ''; pS.textContent = 'Add to project';
+  pdlg.showModal();
+  try { const ps = await get('/api/projects'); const all = (Array.isArray(ps) ? ps : ps.projects || []);
+    const act = all.filter(p => p.status !== 'completed' && p.status !== 'cancelled'), rest = all.filter(p => !act.includes(p));
+    const o = p => `<option value="${esc(p.id)}">${esc((p.reference ? p.reference + ' · ' : '') + p.name)}</option>`;
+    pSel.innerHTML = all.length ? `<option value="">Choose a project</option>${act.length ? `<optgroup label="Active">${act.map(o).join('')}</optgroup>` : ''}${rest.length ? `<optgroup label="Other">${rest.map(o).join('')}</optgroup>` : ''}`
+      : '<option value="">No projects yet – add a project first</option>';
+  } catch { pSel.innerHTML = '<option value="">Could not load the projects</option>'; }
+  pCheck(); pSel.focus();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-addprj]')) openPrj(); });
+pSel.addEventListener('change', pCheck); $('pFrom').addEventListener('input', pCheck);
+$('pdlgX').addEventListener('click', () => pdlg.close()); $('pdlgC').addEventListener('click', () => pdlg.close());
+$('pdlgF').addEventListener('submit', ev => {
+  ev.preventDefault(); if (pS.disabled) return;
+  const name = pSel.options[pSel.selectedIndex].text; pS.disabled = true; pS.textContent = 'Saving…';
+  fetch(`${base}/projects`, { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json', Accept:'application/json' },
+    body: JSON.stringify({ projectId: Number(pSel.value), from: $('pFrom').value, to: $('pTo').value || null }) })
+    .then(r => r.json().catch(()=>({})).then(d => r.ok ? d : Promise.reject(d.error || 'Could not save. Please try again.')))
+    .then(() => Promise.all([get(`${base}/projects`).then(x => { D.projects = x; }), get(base).then(x => { D.eq = x || D.eq; })]))
+    .then(() => { pdlg.close(); renderAll(); toast(`Added to ${name}`); })
+    .catch(m => { $('pErr').textContent = typeof m === 'string' ? m : 'Could not save. Please try again.'; pS.textContent = 'Add to project'; pS.disabled = false; });
 });
 
 /* ---------- load ---------- */

@@ -765,8 +765,28 @@ route('DELETE', '/api/equipment-documents/:id', (req, u, id) => { const d = need
   run('DELETE FROM equipment_documents WHERE id=?', id); removeStored(d.stored); return { ok: true }; });
 route('DELETE', '/api/equipment/:id/image', (req, u, id) => { const e = need(one('SELECT * FROM equipment WHERE id=?', id), 'Equipment');
   run('UPDATE equipment SET image=NULL WHERE id=?', id); removeStored(e.image); return { ok: true }; });
-route('GET', '/api/equipment/:id/projects', (req, u, id) => all(`SELECT pe.fromDate, pe.toDate, p.id, p.reference, p.name FROM project_equipment pe JOIN projects p ON p.id=pe.projectId WHERE pe.equipmentId=? ORDER BY coalesce(pe.fromDate,'') DESC`, id)
-  .map(p => ({ id: p.id, reference: p.reference, name: p.name, from: p.fromDate, to: p.toDate, url: `project.html?id=${p.id}` })));
+route('GET', '/api/equipment/:id/projects', (req, u, id) => all(`SELECT pe.id AS link, pe.fromDate, pe.toDate, p.id, p.reference, p.name FROM project_equipment pe JOIN projects p ON p.id=pe.projectId WHERE pe.equipmentId=? ORDER BY coalesce(pe.fromDate,'') DESC, pe.id DESC`, id)
+  .map(p => ({ id: p.id, reference: p.reference, name: p.name, from: p.fromDate, to: p.toDate, url: `project.html?id=${p.id}`, deleteUrl: `/api/project-equipment/${p.link}` })));
+/* send an instrument to a project from its own page; it leaves the site it was on that day */
+route('POST', '/api/equipment/:id/projects', async (req, u, id) => {
+  const e = need(one('SELECT * FROM equipment WHERE id=?', id), 'Instrument'); const b = await readJson(req);
+  const p = need(one('SELECT * FROM projects WHERE id=?', Number(b.projectId)), 'Project');
+  const day = x => { x = v(typeof x === 'string' ? x.trim() : x); if (x && !/^\d{4}-\d{2}-\d{2}$/.test(x)) bad('The date is not valid.'); return x || null; };
+  const from = day(b.from) || new Date().toISOString().slice(0, 10), to = day(b.to);
+  if (to && to < from) bad('The return date is before the start date.');
+  if (one('SELECT 1 FROM project_equipment WHERE equipmentId=? AND projectId=? AND coalesce(toDate,\'9999\') >= ? AND coalesce(fromDate,\'0000\') <= coalesce(?,\'9999\')', id, p.id, from, to))
+    bad('This instrument is already on this project for these dates.');
+  tx(() => {
+    for (const o of all('SELECT pe.id, pe.projectId FROM project_equipment pe WHERE pe.equipmentId=? AND pe.toDate IS NULL AND coalesce(pe.fromDate,\'0000\') <= ?', id, from)) {
+      const prev = addDays(from, -1), f0 = one('SELECT fromDate FROM project_equipment WHERE id=?', o.id).fromDate;
+      run('UPDATE project_equipment SET toDate=? WHERE id=?', f0 && f0 > prev ? from : prev, o.id); logHistory(o.projectId, `${e.name} left the site (moved to ${p.name})`); }
+    run('INSERT INTO project_equipment(projectId,equipmentId,fromDate,toDate) VALUES(?,?,?,?)', p.id, id, from, to);
+    run('UPDATE projects SET updatedAt=? WHERE id=?', now(), p.id); logHistory(p.id, `Added equipment ${e.name}`);
+  });
+  return { ok: true };
+});
+route('DELETE', '/api/project-equipment/:id', (req, u, id) => { const l = need(one('SELECT pe.*, e.name FROM project_equipment pe JOIN equipment e ON e.id=pe.equipmentId WHERE pe.id=?', id), 'Link');
+  run('DELETE FROM project_equipment WHERE id=?', id); logHistory(l.projectId, `Removed equipment ${l.name}`); return { ok: true }; });
 
 /* team */
 const PERSON_FIELDS = ['name', 'jobTitle', 'department', 'discipline', 'experienceYears', 'specialties', 'email', 'phone'];
