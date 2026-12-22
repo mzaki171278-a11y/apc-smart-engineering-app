@@ -223,12 +223,14 @@ function currentProjectOf(equipmentId) {
     WHERE pe.equipmentId=? AND (pe.toDate IS NULL OR pe.toDate >= date('now')) AND (pe.fromDate IS NULL OR pe.fromDate <= date('now'))
     ORDER BY pe.fromDate DESC LIMIT 1`, equipmentId) || null;
 }
-const equipmentOut = e => e && {
+/* while an instrument is on a project's site it shows "On site" instead of Available (a repair or calibration status stays) */
+const ONSITE = 'On site', siteStatus = (st, cp) => cp && (!st || /^(available|on site)$/i.test(st)) ? ONSITE : (st === ONSITE ? 'Available' : st);
+const equipmentOut = e => e && (cp => ({
   id: e.id, name: e.name, category: e.category, type: e.type, manufacturer: e.manufacturer, model: e.model, origin: e.origin,
-  unit: e.unit, serialNumber: e.serialNumber, assetTag: e.assetTag, status: e.status, calibrationDue: e.calibrationDue,
+  unit: e.unit, serialNumber: e.serialNumber, assetTag: e.assetTag, status: siteStatus(e.status, cp), calibrationDue: e.calibrationDue,
   imageUrl: fileUrl(e.image), url: `equipment.html?id=${e.id}`, editUrl: `edit.html?type=equipment&id=${e.id}`,
-  currentProject: currentProjectOf(e.id)
-};
+  currentProject: cp
+}))(currentProjectOf(e.id));
 function personAlert(id) {
   const q = all('SELECT name, expiresOn FROM qualifications WHERE personId=? AND expiresOn IS NOT NULL', id)
     .map(x => ({ ...x, n: daysLeft(x.expiresOn) })).filter(x => x.n !== null && x.n <= DUE_SOON_DAYS).sort((a, b) => a.n - b.n);
@@ -732,6 +734,7 @@ route('GET', '/api/projects/:id/history', (req, u, id) => all('SELECT who, what,
 const EQ_FIELDS = ['name', 'category', 'type', 'manufacturer', 'model', 'origin', 'unit', 'serialNumber', 'assetTag', 'status', 'calibrationDue'];
 function eqValues(b, old = {}) {
   const o = {}; for (const k of EQ_FIELDS) o[k] = k in b ? v(typeof b[k] === 'string' ? b[k].trim() : b[k]) : old[k] ?? null;
+  if (o.status && /^on site$/i.test(o.status)) o.status = 'Available'; /* "On site" comes from the project dates, not stored */
   if (!o.name) bad('The equipment name is required.'); return o;
 }
 route('GET', '/api/equipment', () => all('SELECT * FROM equipment ORDER BY id').map(equipmentOut));

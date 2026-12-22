@@ -690,7 +690,7 @@ function renderHead(){
   document.title = `${e.name || 'Instrument'} · APC Smart Engineering`;
   $('pname').textContent = e.name || 'Untitled instrument';
   $('cref').textContent = e.serialNumber ? 'SN ' + e.serialNumber : (e.name || '');
-  $('ptags').innerHTML = [e.status ? `<span class="tag st" style="--c:${/calib|repair|out|fault/i.test(e.status)?'#f28c18':PALETTE[0]}">${esc(e.status)}</span>` : '',
+  $('ptags').innerHTML = [e.status ? `<span class="tag st" style="--c:${e.status==='On site'?'#e8750c':/calib|repair|out|fault/i.test(e.status)?'#f28c18':PALETTE[0]}">${esc(e.status)}${e.status==='On site'&&e.currentProject?` · ${esc(e.currentProject.name)}`:''}</span>` : '',
     ...[e.category, [e.manufacturer, e.model].filter(Boolean).join(' · ')].filter(Boolean).map(v=>`<span class="tag">${esc(v)}</span>`)].join('');
   const st = state(), prj = list(D.projects,'projects').find(p => !p.to || daysTo(p.to) >= 0);
   $('sumy').innerHTML = [

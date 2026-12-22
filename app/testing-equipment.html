@@ -228,7 +228,7 @@ h1,h2,h3{margin:0}
 .ec .ph.prod img{object-fit:contain;padding:14px 10px 6px}
 .ec .ph .ph0{position:absolute;inset:0;display:grid;place-items:center}
 .ec .ph .ph0 svg{width:38%;height:auto;fill:#8fb2e8}
-.chip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 4px 10px -4px var(--c)}
+.chip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:700;color:#fff;background:var(--c);box-shadow:0 4px 10px -4px var(--c);max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;line-height:26px}
 .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
 .ec .bd{padding:14px 16px 4px;flex:1}
 .ec h3{font-size:17px;color:var(--navy);line-height:1.3}
@@ -432,7 +432,7 @@ const CAM = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"
 const ICON = { man:'<path d="M3 21h18M5 21V10l5 3V10l5 3V6l4-2v17"/>', prj:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', sn:'<path d="M4 7h16M4 12h16M4 17h10M9 4 7 20M15 4l-2 16"/>', cal:CAL };
 const OK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#19a85a"/><path d="m7 12.5 3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
 const PALETTE = ['#19a85a','#1a6be8','#7b3fe4','#f28c18','#0e8fa8','#d8232a'];
-const colorFor = (st, all) => /calib|repair|out|fault/i.test(st) ? '#f28c18' : PALETTE[all.indexOf(st) % PALETTE.length];
+const colorFor = (st, all) => /^available$/i.test(st) ? PALETTE[0] : /calib|repair|out|fault/i.test(st) ? '#f28c18' : PALETTE[all.filter(x => !/^(available|on site)$/i.test(x)).indexOf(st) % PALETTE.length + 1] || PALETTE[1];
 
 let items = null;
 let current = decodeURIComponent(location.hash.slice(1)) || 'all';
@@ -468,7 +468,7 @@ function photo(e){
   const icon = `<span class="ph0">${S(EQ)}</span>`;
   const btn = e.id != null ? `<button class="upl" type="button" data-up="${esc(e.id)}">${S(CAM)}${own?'Change photo':'Upload photo'}</button>` : '';
   return `<div class="ph${own?'':' prod'}">${src?`<img src="${esc(src)}" alt="${esc(e.name)}" loading="lazy" data-fallback>`:icon}
-    ${e.status?`<span class="chip" style="--c:${colorFor(e.status,uniq('status'))}">${esc(e.status)}</span>`:''}${btn}</div>`;
+    ${e.status?`<span class="chip${e.status==='On site'?' site':''}" style="--c:${e.status==='On site'?'#e8750c':colorFor(e.status,uniq('status'))}"${e.status==='On site'&&e.currentProject?` title="On site at ${esc(e.currentProject.name)}"`:''}>${esc(e.status)}${e.status==='On site'&&e.currentProject?` · ${esc(e.currentProject.name)}`:''}</span>`:''}${btn}</div>`;
 }
 function renderGrid(){
   const el = $('grid');
