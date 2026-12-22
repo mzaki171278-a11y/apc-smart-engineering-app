@@ -159,3 +159,30 @@
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
   addEventListener('apc:me', e => { me = { ...me, ...e.detail }; paint(); });
 })();
+
+/* Back button at the top of every page except the dashboard */
+(() => {
+  const page = location.pathname.split('/').pop() || 'index.html';
+  if (/^(index|login|quote-print)\.html$|^$/.test(page)) return;
+  const add = () => {
+    const hero = document.querySelector('.hero'); if (!hero || hero.querySelector('.apc-back')) return;
+    const st = document.createElement('style');
+    st.textContent = `.apc-back{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;margin:0 0 12px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      color:#fff;font:600 14.5px/1 var(--font,inherit);cursor:pointer;text-shadow:0 1px 4px rgba(0,20,70,.35);transition:background .15s}
+      .apc-back:hover{background:rgba(255,255,255,.28)}.apc-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
+      .apc-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+      @media print{.apc-back{display:none}}`;
+    document.head.appendChild(st);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'apc-back'; b.setAttribute('aria-label', 'Back');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Back';
+    /* where to go when there is no page to go back to: the breadcrumb's last link, else the dashboard */
+    const fallback = () => { const l = [...hero.querySelectorAll('.crumb a[href]')].pop(); return l ? l.href : 'index.html'; };
+    b.addEventListener('click', () => {
+      let same = false; try { same = document.referrer && new URL(document.referrer).origin === location.origin && !/login\.html/.test(document.referrer); } catch {}
+      if (same && history.length > 1) history.back(); else location.href = fallback();
+    });
+    hero.insertBefore(b, hero.firstChild);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', add); else add();
+})();
